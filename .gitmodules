@@ -37,3 +37,17 @@
 [submodule "odp-secure-services"]
 	path = bootchain/modules/secure-services/odp-secure-services
 	url = https://github.com/OpenDevicePartnership/odp-secure-services.git
+
+# CIX provided codebase
+[submodule "bootchain/cix_opensource__release__edk2"]
+	path = bootchain/cix_opensource__release__edk2
+	url = https://github.com/cixtech/cix_opensource__release__edk2
+    branch = cix_p1_dev
+[submodule "common/cix_opensource__release__edk2-non-osi"]
+	path = common/cix_opensource__release__edk2-non-osi
+	url = https://github.com/cixtech/cix_opensource__release__edk2-non-osi
+    branch = cix_p1_dev
+[submodule "common/cix_opensource__release__edk2-platforms"]
+	path = common/cix_opensource__release__edk2-platforms
+	url = https://github.com/cixtech/cix_opensource__release__edk2-platforms
+    branch = cix_p1_dev
