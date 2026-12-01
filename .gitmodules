@@ -19,6 +19,6 @@
 
 # ODP provided repositories
 [submodule "odp-secure-services"]
-	path = bootchain/modules/secure-services/odp-secure-services
+	path = secure-services/odp-secure-services
 	url = https://github.com/OpenDevicePartnership/odp-secure-services.git
 	branch = main
