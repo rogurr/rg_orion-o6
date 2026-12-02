@@ -1,6 +1,6 @@
 # ODP Platform — OS Image
 
-This directory provides the configuration and instructions for preparing a Windows on Arm image for the Radxa Orion O6. The image is independent of the firmware build and can be used with the original CIX firmware or an ODP demonstration build, but it uses only built-in Windows drivers, so some devices may appear without associated drivers in Device Manager.
+This demonstration project provides the configuration and instructions for preparing a Windows on Arm image for the Radxa Orion O6. The image is independent of the firmware build and can be used with the original CIX firmware or an ODP demonstration build, but it uses only built-in Windows drivers, so some devices may appear without associated drivers in Device Manager.
 
 ## Prerequisites
 

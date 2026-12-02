@@ -1,7 +1,9 @@
 # Secure Services
-This directory contains the Orion O6 secure partition code, which runs in S-EL2 under Hafnium.
+
+This demonstration project contains the Orion O6 secure partition code, which runs in S-EL2 under Hafnium.
 
 ## Quick Start Guide
+
 Build the EC secure partition from this directory:
 
 ```sh
