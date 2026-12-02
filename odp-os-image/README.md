@@ -1,20 +1,15 @@
 # ODP Platform — OS Image
 
-The ODP Radxa Orion O6 project is focused on booting **Windows**, so this directory provides the instructions and tools needed to create a bootable Windows OS image.  It also assumes the user is running tools from a Windows desktop, either an X64 or AARCH64 host PC is acceptable as both will be able to install the AARCH64 image for the Radxa.
+This directory provides the configuration and instructions for preparing a Windows on Arm image for the Radxa Orion O6. The image is independent of the firmware build and can be used with the original CIX firmware or an ODP demonstration build, but it uses only built-in Windows drivers, so some devices may appear without associated drivers in Device Manager.
 
-Even though this is targeting Windows, ODP does not purposely block booting of other operating systems which can be downloaded from Radxa's Orion O6 [downloads](https://radxa.com/products/orion/o6/#downloads) page.  If an issue with one of those is encountered, please help us by writing up an issue.
+## Prerequisites
 
-## Environment Setup
+- **A Windows 11 host PC** with administrator access, either x64 or Arm64. The instructions use PowerShell and the built-in `diskpart`, `dism`, and `bcdboot` tools.
+- **An NVMe drive supported by the Orion O6.** The board supports PCIe Gen4 x4 M.2 NVMe SSDs in 2230, 2242, 2260, and 2280 form factors.
+- **A USB-to-NVMe adapter** to prepare the drive on the Windows host.
+- **An Orion O6 with compatible firmware installed.** Follow the documentation for your chosen CIX or ODP firmware.
 
-Unlike the bootchain, the OS image is staged entirely from a separate Windows host: you download the WIM to a Windows 11 PC, then partition the NVMe drive and apply the image to it from that same PC using the built-in `diskpart`, `dism`, and `bcdboot` tools.  Once the drive is prepared, move it into the Orion O6 for first boot.
-
-To follow the rest of this guide, you need:
-
-- **A Windows 11 host PC** with administrator access.  No additional software is required beyond the built-in Windows tools.
-- **An NVMe drive supported by the Orion O6.**  The board does not ship with one but supports PCIe Gen4 x4 M.2 NVMe SSDs in 2230, 2242, 2260, and 2280 form factors.
-- **A USB-to-NVMe adapter** so the Windows host can partition and write the drive before it is installed in the Orion O6.
-
-The drives and adapters listed below have been validated with this guide.  They are provided as a reference to help you get set up more quickly, not as recommendations or guarantees of compatibility.
+The following drives and adapters have been validated with this guide. They are examples, not recommendations or guarantees of compatibility.
 
 | Validated NVMe drives | Validated USB-to-NVMe adapters |
 | --- | --- |
@@ -22,98 +17,98 @@ The drives and adapters listed below have been validated with this guide.  They 
 | SK Hynix HFB1A8M0431A | MAIWO M.2 NVMe to USB |
 | SK Hynix HFM256GDGTNG | |
 
-## Obtaining a Windows Installation WIM Image
+## Choose an Image
 
-The [build_os_image.yml](../.github/workflows/build_os_image.yml) workflow creates a [Microsoft WinVOS](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/validation-os-overview?view=windows-11) image that can be downloaded from [GitHub Releases](https://github.com/OpenDevicePartnership/odp-platform-radxa-orion-o6/releases).  The `os-image-vYYYY.MM.DD.wim` file located in the release zip file is a lightweight image designed to boot quickly and support testing, so it has only a limited set of tools and does not support a desktop.
+For a Windows desktop, download a [Windows 11 for Arm64](https://www.microsoft.com/en-us/software-download/windows11arm64) ISO, mount it in File Explorer (double click .iso), and use the `sources\install.wim` file as the WIM file. This is an unregistered copy of the OS, but at the time of this documentation will still allow you to boot to desktop and perform testing without activation.
 
-If you prefer Windows with a full desktop, download an ISO from the [Windows 11 for Arm64](https://www.microsoft.com/en-us/software-download/windows11arm64) page.  Double-click the ISO in File Explorer to mount it, then use the `sources\install.wim` file in the following steps.
+Alternatively, the project publishes an ODP-configured [Microsoft Validation OS](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/validation-os-overview?view=windows-11) (WinVOS) image in [GitHub Releases](https://github.com/OpenDevicePartnership/odp-platform-radxa-orion-o6/releases). This image can also be used with the steps below, but it boots to a command-line environment without a full desktop and is intended primarily for testing.
 
-The filenames differ, but either `.wim` image can be used.  The rest of this guide refers to whichever you choose as the *WIM file*.
+Once you have a WIM file, identify the image index within the file to install. In PowerShell, run:
+
+```powershell
+PS> dism.exe /Get-ImageInfo /ImageFile:"<wim file path>"
+```
+- **Windows 11 desktop image:** The ISO may contain several editions, select the index of the edition you intend to install.  If you want to register the installation, select the name that matches your registration key.
+- **ODP WinVOS image:** Use index `1` for installation to an internal drive.
 
 ## Partition and Format the NVMe Drive
 
-Install the NVMe drive in the USB-to-NVMe adapter, attach the adapter to your Windows host PC, and open a PowerShell terminal as Administrator.  Start DiskPart and list the available disks:
+This example is following the Microsoft's default [UEFI/GPT partition layout](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions?view=windows-11) guidance:
+
+| # | Partition | Size | Format | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| 1 | EFI system partition (ESP) | 300 MB | FAT32 | UEFI boot files.  300 MB is Microsoft's minimum for 4K native drives and also satisfies the 200 MB minimum for 512/512e drives. |
+| 2 | Microsoft reserved (MSR) | 16 MB | None | Reserved by Windows for partition management.  It cannot store data. |
+| 3 | Windows | Remaining space | NTFS | The operating system. |
+| 4 | Recovery | 0 MB | N/A | Optional partition not used in this example |
+
+Install the NVMe drive in the USB-to-NVMe adapter and connect it to the Windows host. Open PowerShell as Administrator and start DiskPart:
 
 ```powershell
-diskpart
-list disk
+PS> diskpart
 ```
 
-Identify the NVMe drive in the list produced by diskpart and replace the tag `<number>` in the commands below with its disk number.  The commands follow Microsoft's default [UEFI/GPT partition layout](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions?view=windows-11) and create the following partitions:
-
-| # | Partition | Size | Format | Letter | Purpose |
-| --- | --- | --- | --- | --- | --- |
-| 1 | EFI system partition (ESP) | 300 MB | FAT32 | `S` | UEFI boot files.  300 MB is Microsoft's minimum for 4K native drives and also satisfies the 200 MB minimum for 512/512e drives. |
-| 2 | Microsoft reserved (MSR) | 16 MB | None | None | Reserved by Windows for partition management.  It cannot store data. |
-| 3 | Windows | Remaining space | NTFS | `W` | The operating system. |
-
-The drive letters `S` and `W` are examples and used in steps below.  If other drive letters are used, each command must be updated to be consistent throughout the guide.  And the recovery partition documented in the partition layout guidance was purposely bypassed in this documentation.
-
-While still in `DiskPart`, type the following commands.  **WARNING:** `clean` removes all partitions from the selected disk, even if you select your host PC's boot disk.  Verify the disk number and expected capacity (as a second check) before proceeding.
+List the available disks and identify the NVMe drive. If the provided data is insufficient to identify it, compare the list with the adapter connected and disconnected. Replace `<disk number>` in the commands below with the NVMe disk number shown.
 
 ```diskpart
-select disk <number>
-clean
-convert gpt
-
-create partition efi size=300
-format quick fs=fat32 label="System"
-assign letter="S"
-
-create partition msr size=16
-
-create partition primary
-format quick fs=ntfs label="Windows"
-assign letter="W"
-
-list volume
-exit
+DISKPART> list disk
 ```
 
-The `exit` command returns to the PowerShell terminal with the `S` and `W` drive letters still assigned.
+Run the following commands to partition and format the NVMe drive.
+
+**Warning:** The `clean` command permanently removes all partitions from the selected disk, including your host PC's boot disk if selected by mistake. Verify the disk number before proceeding.
+
+**Warning:** Drive letters `W` and `S` were selected for the Windows partition and System Partition on the NVMe drive.  If your system already maps those drives, you will need to select different letters and update the commands to match.
+
+
+```diskpart
+DISKPART> select disk <disk number>
+DISKPART> clean
+DISKPART> convert gpt
+
+DISKPART> create partition efi size=300
+DISKPART> format quick fs=fat32 label="System"
+DISKPART> assign letter="S"
+
+DISKPART> create partition msr size=16
+
+DISKPART> create partition primary
+DISKPART> format quick fs=ntfs label="Windows"
+DISKPART> assign letter="W"
+
+DISKPART> list volume
+DISKPART> exit
+```
+
+The `exit` command returns to PowerShell with the `S` and `W` drive letters assigned.
 
 ## Write OS Image to NVMe
 
-Continue in the same PowerShell window to copy the proper image to the NVMe drive.  The following steps use the drive letters selected above:
+In the same PowerShell window, apply the image to the Windows partition using the wim image index found earlier:
 
-1. Determine which image in the WIM file to install.  Replace the `<wim file path>` tag with the path to the selected *WIM file*.
+```powershell
+PS> dism.exe /Apply-Image /ImageFile:"<wim file path>" /Index:<image index> /ApplyDir:W:\
+```
 
-   ```text
-   dism.exe /Get-ImageInfo /ImageFile:"<wim file path>"
-   ```
+## Install the UEFI boot files
 
-   - **WinVOS image:** Use index `1`.  Validation OS images built for an internal drive (boot from `C:`) use index 1.
-   - **Windows 11 desktop image:** The ISO contains several editions.  Use the index whose *Name* matches the edition you are licensed for, such as `Windows 11 Pro`.  The index for a given edition can vary between ISO releases.
+In the same PowerShell window, install the boot files on the EFI system partition:
 
-2. Apply the WIM file to the Windows partition.  Replace the `<wim file path>` tag with the path to the selected *WIM file* and the `<image index>` tag with the index from the previous step.
+**Warning:** `bcdboot` can also modify the host PC's boot configuration. Confirm the drive letters used in the command refer to the NVMe drive.
 
-   ```text
-   dism.exe /Apply-Image /ImageFile:"<wim file path>" /Index:<image index> /ApplyDir:W:\
-   ```
-
-3. Install the UEFI boot files on the EFI system partition.  `bcdboot` can also modify the host PC's own boot configuration, so verify that the drive letters refer to the NVMe drive.
-
-   ```text
-   bcdboot W:\Windows /s S: /f UEFI
-   ```
-
-   > **Secure Boot:** TBD.  Secure Boot support and any required `bcdboot` options are not yet documented.  See [Developer Notes](#developer-notes).
+```powershell
+PS> bcdboot "W:\Windows" /s "S:\" /f UEFI
+```
 
 ## OS Boot
 
-Once all software has been written to the NVMe drive, remove the assigned drive letters before exiting the PowerShell terminal.
+After the image and boot files have been written, remove the assigned drive letters before exiting the PowerShell terminal:
 
-```text
-mountvol W: /D
-mountvol S: /D
+```powershell
+PS> mountvol W: /D
+PS> mountvol S: /D
 ```
 
-Use the **Safely Remove Hardware and Eject Media** icon in the system tray to eject the USB-to-NVMe adapter.  Once confirmed removable, the NVMe drive can be installed in the Orion's M.2 slot to support booting into Windows.  The provided Windows images contain only built-in Windows drivers, so some devices may appear without associated drivers in Device Manager.
+Use **Safely Remove Hardware and Eject Media** to eject the USB-to-NVMe adapter.  The NVMe drive is now ready to boot the Orion O6.
 
-## Developer Notes
-
-- A full Windows desktop image may require completing the out-of-box experience (OOBE) which currently requires network access.  As of Q4 2026, the network setup step can be skipped by pressing **Shift+F10** at the screen to open a Command Prompt, then enter `OOBE\BYPASSNRO` to restart OOBE with an option to skip the network step. This workaround however is not guaranteed to be present in later releases.
-
-- **Secure Boot: TBD.**  The bootchain build uses signing keys for the firmware images, but as of Q4 2026 UEFI Secure Boot (key enrollment, enforcement, and the matching OS boot file requirements) has not been fully implemented or documented.  Task [#94](https://github.com/OpenDevicePartnership/odp-platform-radxa-orion-o6/issues/94) is tracking that work, including whether `bcdboot` needs the `/bootex` option to use boot files signed with the Windows UEFI CA 2023 certificate.
-
-- The other files in this directory are used by the [build_os_image.yml](../.github/workflows/build_os_image.yml) workflow to create the Microsoft Validation OS (WinVOS) image.  Please refer to the yml file for details.
+ODP firmware does not currently support Secure Boot. This work is tracked in [#94](https://github.com/OpenDevicePartnership/odp-platform-radxa-orion-o6/issues/94).
