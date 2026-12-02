@@ -35,9 +35,9 @@ These CIX-provided Git submodules make the upstream firmware sources available a
 
 | Directory | Purpose |
 | --- | --- |
-| `edk2/` | CIX's EDK II source tree. |
-| `edk2-non-osi/` | CIX's non-OSI EDK II components and related source. |
-| `edk2-platforms/` | CIX's EDK II platform packages including Orion-specific code and configuration. |
+| `cix_edk2/` | CIX's EDK II source tree. |
+| `cix_edk2-non-osi/` | CIX's non-OSI EDK II components and related source. |
+| `cix_edk2-platforms/` | CIX's EDK II platform packages including Orion-specific code and configuration. |
 
 ### Demonstration Projects
 
@@ -51,7 +51,7 @@ These ODP projects organize related features and deliverables separately from th
 
 ## Usage Model
 
-The edk2 submodules are provided directly by CIX and it is suggested that the platform is first setup and booted using unmodified code and following the [CIX P1 BIOS](https://github.com/cixtech/bios) documentation.
+The CIX reference submodules are provided directly by CIX. It is suggested that the platform is first set up and booted using unmodified code, following the [CIX P1 BIOS](https://github.com/cixtech/bios) documentation.
 
 Then each ODP demonstration project can be built individually by following its README documentation.  This repository also has automated workflow scripts to compile and publish artifacts to [GitHub Releases](https://github.com/OpenDevicePartnership/odp-platform-radxa-orion-o6/releases), using tags in the `vYYYY.MM.DD` format.
 

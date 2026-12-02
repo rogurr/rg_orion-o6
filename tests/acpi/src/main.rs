@@ -55,7 +55,7 @@ mod tests {
     fn acpi_tables_dir() -> PathBuf {
         // Path to the ACPI tables submodule relative to the workspace root.
         const ACPI_SUBMODULE_PATH: &str =
-            "common/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables";
+            "cix_edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables";
 
         // Cargo sets CARGO_MANIFEST_DIR to the directory containing this crate's Cargo.toml
         // (tests/acpi). Derive paths from this instead of the process current working directory.
@@ -63,10 +63,9 @@ mod tests {
 
         let mut candidates: Vec<PathBuf> = Vec::new();
 
-        // Prefer resolving relative to the workspace root (common/tests/acpi -> three levels up).
+        // Prefer resolving relative to the repository root (tests/acpi -> two levels up).
         if let Some(workspace_root) = manifest_dir
             .parent()
-            .and_then(|p| p.parent())
             .and_then(|p| p.parent())
         {
             candidates.push(workspace_root.join(ACPI_SUBMODULE_PATH));

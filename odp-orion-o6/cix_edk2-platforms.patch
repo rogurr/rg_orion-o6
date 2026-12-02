@@ -1,11 +1,11 @@
-# cix-edk2-platforms bootchain fixups
+# cix_edk2-platforms bootchain fixups
 #
-# cix-edk2-platforms base: 1a48c6523a3225f3ef01b1c91eb3e3dc0dd1857f
+# cix_edk2-platforms base: 1a48c6523a3225f3ef01b1c91eb3e3dc0dd1857f
 
-diff --git a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+diff --git a/cix_edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c b/cix_edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
 index 2be5b515..39ce4920 100644
---- a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
-+++ b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+--- a/cix_edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
++++ b/cix_edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
 @@ -53,7 +53,7 @@ MemConfigBinOutprint (
    fclose(pFile);
  }
@@ -31,10 +31,10 @@ index 2be5b515..39ce4920 100644
 +
 +  return 0;
  }
-diff --git a/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h b/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+diff --git a/cix_edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h b/cix_edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
 index eb2f388c..78959e80 100644
---- a/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
-+++ b/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+--- a/cix_edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
++++ b/cix_edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
 @@ -1,5 +1,5 @@
  #ifndef _RADXA_SETUP_VAR_H_
 -#define _RXDXA_SETUP_VAR_H_

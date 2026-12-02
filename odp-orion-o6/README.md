@@ -11,11 +11,11 @@ CIX Sky1 SoC.
 
 | Directory | Description |
 | --- | --- |
-| `edk2/` | TianoCore EDK II core (submodule) |
+| `../cix_edk2/` | TianoCore EDK II core (CIX submodule) |
 | `platform/` | Platform-specific DSC, FDF, drivers, and Rust modules |
 
-Additional platform packages are referenced from the shared common tree
-(`common/cix-edk2-platforms` and `common/cix-edk2-non-osi`).
+Additional platform packages are provided by the sibling CIX submodules
+`../cix_edk2-platforms/` and `../cix_edk2-non-osi/`.
 
 ## Build
 
