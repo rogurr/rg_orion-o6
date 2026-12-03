@@ -69,9 +69,11 @@ PatinaDxeCore_ru:
 	cd platform/Drivers/PatinaDxeCore_ru && cargo build $(PATINA_CARGO_FLAGS) --target-dir $(RUST_OUT_DIR)/Drivers/PatinaDxeCore_ru
 
 # Specific clean to remove remnants from tools that don't have a way to put remnants in the Build directory
-distclean:
+clean:
 	$(MAKE) -C ../cix_edk2/BaseTools clean
 	git -C $(CURDIR)/../cix_edk2-platforms checkout -- Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl 2>/dev/null || true
+	rm -rf $(UEFI_OUT_DIR)
+	rm -rf $(RUST_OUT_DIR)
 
 # Run unit tests on the host
 test:

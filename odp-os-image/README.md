@@ -19,7 +19,7 @@ The following drives and adapters have been validated with this guide. They are 
 
 ## Choose an Image
 
-For a Windows desktop, download a [Windows 11 for Arm64](https://www.microsoft.com/en-us/software-download/windows11arm64) ISO, mount it in File Explorer (double click .iso), and use the `sources\install.wim` file as the WIM file. This is an unregistered copy of the OS, but at the time of this documentation will still allow you to boot to desktop and perform testing without activation.
+For a Windows desktop, download a [Windows 11 for Arm64](https://www.microsoft.com/en-us/software-download/windows11arm64) ISO, mount it in File Explorer (double-click the `.iso` file), and use the `sources\install.wim` file as the WIM file. At the time of writing, the installation allows you to boot to the desktop and perform testing without activation.
 
 Alternatively, the project publishes an ODP-configured [Microsoft Validation OS](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/validation-os-overview?view=windows-11) (WinVOS) image in [GitHub Releases](https://github.com/OpenDevicePartnership/odp-platform-radxa-orion-o6/releases). This image can also be used with the steps below, but it boots to a command-line environment without a full desktop and is intended primarily for testing.
 
@@ -28,18 +28,18 @@ Once you have a WIM file, identify the image index within the file to install. I
 ```powershell
 PS> dism.exe /Get-ImageInfo /ImageFile:"<wim file path>"
 ```
-- **Windows 11 desktop image:** The ISO may contain several editions, select the index of the edition you intend to install.  If you want to register the installation, select the name that matches your registration key.
+- **Windows 11 desktop image:** The ISO may contain several editions. Select the index of the edition you intend to install. If you want to activate the installation, select the edition that matches your product key.
 - **ODP WinVOS image:** Use index `1` for installation to an internal drive.
 
 ## Partition and Format the NVMe Drive
 
-This example is following the Microsoft's default [UEFI/GPT partition layout](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions?view=windows-11) guidance:
+This example follows Microsoft's default [UEFI/GPT partition layout](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions?view=windows-11) guidance:
 
 | # | Partition | Size | Format | Purpose |
-| --- | --- | --- | --- | --- | --- |
-| 1 | EFI system partition (ESP) | 300 MB | FAT32 | UEFI boot files.  300 MB is Microsoft's minimum for 4K native drives and also satisfies the 200 MB minimum for 512/512e drives. |
-| 2 | Microsoft reserved (MSR) | 16 MB | None | Reserved by Windows for partition management.  It cannot store data. |
-| 3 | Windows | Remaining space | NTFS | The operating system. |
+| --- | --- | --- | --- | --- |
+| 1 | EFI system partition (ESP) | 300 MB | FAT32 | UEFI boot files - 300 MB is Microsoft's minimum for 4K native drives and also satisfies the 200 MB minimum for 512/512e drives |
+| 2 | Microsoft reserved (MSR) | 16 MB | None | Reserved by Windows for partition management |
+| 3 | Windows | Remaining space | NTFS | The operating system |
 | 4 | Recovery | 0 MB | N/A | Optional partition not used in this example |
 
 Install the NVMe drive in the USB-to-NVMe adapter and connect it to the Windows host. Open PowerShell as Administrator and start DiskPart:
@@ -58,8 +58,7 @@ Run the following commands to partition and format the NVMe drive.
 
 **Warning:** The `clean` command permanently removes all partitions from the selected disk, including your host PC's boot disk if selected by mistake. Verify the disk number before proceeding.
 
-**Warning:** Drive letters `W` and `S` were selected for the Windows partition and System Partition on the NVMe drive.  If your system already maps those drives, you will need to select different letters and update the commands to match.
-
+**Warning:** Drive letters `W` and `S` were selected for the Windows partition and EFI system partition on the NVMe drive. If your system already uses those drive letters, you will need to select different letters and update the commands to match.
 
 ```diskpart
 DISKPART> select disk <disk number>
@@ -84,13 +83,13 @@ The `exit` command returns to PowerShell with the `S` and `W` drive letters assi
 
 ## Write OS Image to NVMe
 
-In the same PowerShell window, apply the image to the Windows partition using the wim image index found earlier:
+In the same PowerShell window, apply the image to the Windows partition using the WIM image index found earlier:
 
 ```powershell
 PS> dism.exe /Apply-Image /ImageFile:"<wim file path>" /Index:<image index> /ApplyDir:W:\
 ```
 
-## Install the UEFI boot files
+## Install the UEFI Boot Files
 
 In the same PowerShell window, install the boot files on the EFI system partition:
 

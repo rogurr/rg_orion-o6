@@ -4,7 +4,7 @@ This demonstration project contains the Orion O6 secure partition code, which ru
 
 ## Quick Start Guide
 
-Build the EC secure partition from this directory:
+Build the embedded controller (EC) secure partition from this directory:
 
 ```sh
 make all
