@@ -13,7 +13,7 @@ UEFI_OUT_DIR               := $(ODP_PATH_TARGET_OUTPUT)/uefi
 RUST_OUT_DIR               := $(UEFI_OUT_DIR)/Rust
 SHELL                      := /bin/bash
 export WORKSPACE           := $(CURDIR)
-export PACKAGES_PATH       := $(CURDIR)/edk2:$(CURDIR)/platform:$(ODP_PATH_COMMON)/cix-edk2-platforms:$(ODP_PATH_COMMON)/cix-edk2-non-osi:$(RUST_OUT_DIR)
+export PACKAGES_PATH       := $(CURDIR)/edk2:$(CURDIR)/platform:$(ODP_PATH_BOOTCHAIN)/cix-edk2-platforms:$(ODP_PATH_BOOTCHAIN)/cix-edk2-non-osi:$(RUST_OUT_DIR)
 export GCC5_AARCH64_PREFIX := $(ODP_PATH_GCC5_PREFIX)
 export PYTHON_COMMAND      := python3
 
@@ -42,7 +42,7 @@ all: PatinaDxeCore_ru
 	$(CURDIR)/../../OVERRIDE/cix-edk2-platforms/patch-cix-edk2-platforms.sh
 
 	mkdir -p $(UEFI_OUT_DIR)
-	m4 -I $(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/AcpiSocTables/tool/python3 \
+	m4 -I $(ODP_PATH_BOOTCHAIN)/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/AcpiSocTables/tool/python3 \
 		$(ODP_PATH_O6)/Drivers/AcpiPlatfomTables/RadxaO6Iomux.asl > $(UEFI_OUT_DIR)/Iomux.asl
 
 	. edk2/edksetup.sh --reconfig && \

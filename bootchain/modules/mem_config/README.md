@@ -8,10 +8,10 @@ parameters consumed during early boot initialization.
 
 ## Source
 
-The configuration source files are located in the shared common tree at:
+The configuration source files are located at:
 
 ```text
-common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/
+bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/
 ```
 
 ## Build

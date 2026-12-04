@@ -1,11 +1,11 @@
 # cix-edk2-platforms bootchain fixups
 #
-# cix-edk2-platforms base: 1a48c6523a3225f3ef01b1c91eb3e3dc0dd1857f
+# cix-edk2-platforms base: e5cb70f632756654672c66e0c2628d501feffa2c
 
-diff --git a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+diff --git a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
 index 2be5b515..39ce4920 100644
---- a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
-+++ b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+--- a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
++++ b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
 @@ -53,7 +53,7 @@ MemConfigBinOutprint (
    fclose(pFile);
  }
@@ -31,10 +31,10 @@ index 2be5b515..39ce4920 100644
 +
 +  return 0;
  }
-diff --git a/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h b/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+diff --git a/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h b/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
 index eb2f388c..78959e80 100644
---- a/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
-+++ b/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+--- a/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
++++ b/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
 @@ -1,5 +1,5 @@
  #ifndef _RADXA_SETUP_VAR_H_
 -#define _RXDXA_SETUP_VAR_H_
@@ -49,3 +49,1730 @@ index eb2f388c..78959e80 100644
 -#endif
 \ No newline at end of file
 +#endif
+diff --git a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl
+new file mode 100644
+index 00000000..9e32cc37
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl
+@@ -0,0 +1,223 @@
++/*
++ * Copyright 2026 - Cix Technology Group Co., Ltd. All Rights Reserved.
++ *
++*/
++
++#include <Include/AcpiScmi.h>
++
++External (UDBG, MethodObj)
++
++/*Features Enable/Disable Control*/
++#define MPTF_THERMAL_ENABLE 1
++#define MPTF_BATTERY_AND_PSU_ENABLE 1
++#define MPTF_POWERLIMIT_ENABLE 1
++#define MPTF_CUSTOMIZE_IO_SIGNALSS_ENABLE 1
++// For Debugger
++#define MPTF_POWER_TRACKER 1
++
++/*Drivers support Control
++  It is controlled by enabling MPTF features.
++
++For example:
++  If enable Thermal feature,
++  MSFT_TEMPERATURE_SENSOR_DRIVER_SUPPORT, MSFT_MPTF_CORE_DRIVER_SUPPORT, MSFT_THERMAL_POLICY_CLIENT_DRIVER_SUPPORT, MSFT_POWER_LIMIT_CLIENT_DRIVER_SUPPORT
++  will be support.
++*/
++
++// MSFT:
++#define MSFT_TEMPERATURE_SENSOR_DRIVER_SUPPORT (MPTF_THERMAL_ENABLE || 0)
++#define MSFT_CUSTOMIZED_IO_DRIVER_SUPPORT (MPTF_CUSTOMIZE_IO_SIGNALSS_ENABLE || 0)
++#define MSFT_MPTF_CORE_DRIVER_SUPPORT (MPTF_POWERLIMIT_ENABLE || MPTF_BATTERY_AND_PSU_ENABLE || MPTF_CUSTOMIZE_IO_SIGNALSS_ENABLE || MPTF_THERMAL_ENABLE || 0)
++#define MSFT_THERMAL_POLICY_CLIENT_DRIVER_SUPPORT (MPTF_THERMAL_ENABLE || 0)
++#define MSFT_POWER_LIMIT_CLIENT_DRIVER_SUPPORT (MPTF_POWERLIMIT_ENABLE || MPTF_THERMAL_ENABLE || 0)
++#define MSFT_SIGNAL_IO_CLIENT_DRIVER_SUPPORT (MPTF_CUSTOMIZE_IO_SIGNALSS_ENABLE || 0)
++#define MSFT_POWER_SOURCE_CLIENT_DRIVER_SUPPORT (MPTF_BATTERY_AND_PSU_ENABLE || 0)
++// CIX:
++#define DOMAIN_SOC0_SUPPORT (MPTF_POWERLIMIT_ENABLE || 0)
++
++/*Device*/
++#if MSFT_TEMPERATURE_SENSOR_DRIVER_SUPPORT
++// Skin temperature sensor
++Device(TMPT) {
++  Name(_HID, "MSFT000A")
++  Name (_UID, 0)
++  Name (_STA, 0xF)
++
++  Name(TCUR, 0x0)    // Currently TMP
++  Name(TMIN, 0x0)    // MIN TMP
++  Name(TMAX, 0x0)    // MAX TMP
++
++  Method(_TMP, 0, Serialized)
++  {
++    Name(BUF0, Buffer(9){0xDA,0x03,0xB3,0x3E,0x0C,0x00,0x00,0x00,0x00})
++    Name(BUF1, Buffer(12){})
++
++    if(\_SB.EC0.TRAS(BUF0,Sizeof(BUF0),BUF1,Sizeof(BUF1)) == 0){
++      CreateByteField (BUF1, 0x0A, TMPI)  //Integral part of temperature
++      CreateByteField (BUF1, 0x0B, TMPF)  //Temperature fractional part, accuracy 0.01
++      TMPI = ToInteger(TMPI)
++      TMPF = ToInteger(TMPF)
++      //To degrees Kelvin
++      Multiply(TMPI,10,Local0)
++      Divide(TMPF, 10, , Local1)
++      Add(Local0,Local1,Local0)
++      Add(Local0,2732,Local0)
++      Store(Local0, TCUR)
++      Return(Local0)
++    }
++    Return(Zero)
++  }
++
++  // Arg0 GUID
++  //      1f0849fc-a845-4fcf-865c-4101bf8e8d79 - Temperature GUID
++  // Arg1 Revision
++  // Arg2 Function Index
++  // Arg3 Function dependent
++  Method(_DSM, 0x4, Serialized) {
++    If(LEqual(ToUuid("1f0849fc-a845-4fcf-865c-4101bf8e8d79"),Arg0)) {
++      Switch(Arg2) {
++        Case(0) {
++          // We support function 0,1
++          Return (Buffer() {0x03, 0x00, 0x00, 0x00})
++        }
++        // Update Thresholds
++        // Arg3 = Package () { LowTemp, HighTemp }
++        Case(1) {
++            TMIN = DeRefOf(Index(Arg3, 0))
++            TMAX = DeRefOf(Index(Arg3, 1))
++
++            Return(Buffer() {0x00, 0x00, 0x00, 0x00})
++        }
++      }
++    }
++
++    Return (Ones)
++  }
++}
++
++#endif
++
++#if MSFT_CUSTOMIZED_IO_DRIVER_SUPPORT
++// Microsoft Customized IO Driver
++Device(CIO1) {
++  Name(_HID, "MSFT000B")
++  Name (_UID, 0)
++  Name (_STA, 0xF)
++
++
++  // Arg0 GUID
++  //      07ff6382-e29a-47c9-ac87-e79dad71dd82 - Input
++  //      d9b9b7f3-2a3e-4064-8841-cb13d317669e - Output
++  // Arg1 Revision
++  // Arg2 Function Index
++  // Arg3 Function dependent
++
++  Method(_DSM, 0x4, Serialized) {
++    // input variable
++    If(LEqual(ToUuid("07ff6382-e29a-47c9-ac87-e79dad71dd82"),Arg0)) {
++        Switch(Arg2) {
++          Case(0) {
++            Return (Buffer() {0x00, 0x00, 0x00, 0x00})
++          }
++        }
++        Return(Ones)
++    }
++    // 0: success
++    // 1: Failure, invalid parameter
++    // 2: Failure, unsupported version
++    // 3: Failure, hardware error
++    // output variable
++    // output: OS -> Platform
++    If(LEqual(ToUuid("d9b9b7f3-2a3e-4064-8841-cb13d317669e"),Arg0)) {
++        Switch(Arg2) {
++          Case(0) {
++            Return (Buffer() {0x00, 0x00, 0x00, 0x00})
++          }
++        }
++        Return(Ones)
++    }
++
++    Return (Ones)
++  }
++}
++#endif
++
++#if MSFT_MPTF_CORE_DRIVER_SUPPORT
++// MPTFCore Driver
++Device(MPCT) {
++  Name(_HID, "MSFT000D")
++  Name (_UID, 0)
++  Name (_STA, 0xF)
++}
++#endif
++
++// Maybe TZ here
++#if MSFT_THERMAL_POLICY_CLIENT_DRIVER_SUPPORT
++  THERMALZone (TPOL) {
++    Name (_HID, "MSFT000E")
++    Name (_UID, 0x0)
++    Name (_STA, 0xF)
++
++    Method(_DSM, 0x4, Serialized) {
++      If(LEqual(ToUuid("DE3180F9-CFBD-4FE8-BD22-711DEFF93DFC"),Arg0)) {
++        Switch(Arg2) {
++          Case(0) {
++            Return (Buffer() {0x03, 0x00, 0x00, 0x00})
++          }
++          Case (1) {
++              // Arg3 is Status from THERMAL Policy Client Driver
++              Return (Zero)
++          }
++        }
++      }
++
++      Return(Ones)
++    }
++
++  }
++#endif
++
++#if MSFT_POWER_LIMIT_CLIENT_DRIVER_SUPPORT
++// MPTF Power Limit Client Driver
++Device (PLCD) {
++
++  Name (_HID, "MSFT000F")
++
++  Name (_UID, 0x0)
++
++  Name (_STA, 0xf)
++}
++#endif
++
++#if MSFT_POWER_SOURCE_CLIENT_DRIVER_SUPPORT
++Device(MPSC) {
++  Name(_HID, "MSFT0010")
++  Name (_UID, 0)
++  Name (_STA, 0xF)
++}
++#endif
++
++#if MSFT_SIGNAL_IO_CLIENT_DRIVER_SUPPORT
++// MPTF Signal IO Client driver
++Device(MPSI) {
++  Name(_HID, "MSFT0011")
++  Name (_UID, 0)
++  Name (_STA, 0xF)
++}
++#endif
++
++#if DOMAIN_SOC0_SUPPORT
++Device (SOC0) {
++    Name (_HID, "CIXHA037")
++    Name (_UID, 0)
++    Name (_STA, 0xF)
++}
++#endif
++
++#if MPTF_POWER_TRACKER
++Device (MTPT) {
++    Name (_HID, "MSFT0012")
++    Name (_UID, 0)
++    Name (_STA, 0xF)
++}
++#endif
+\ No newline at end of file
+diff --git a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
+index 9b9c3679..5074c791 100644
+--- a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
++++ b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
+@@ -27,5 +27,6 @@ DefinitionBlock("SsdtTable.aml", "SSDT", 2, "RADXA", "ORIONO6", 1) {
+     include("HardwareMonitor.asl")
+     include("Wireless.asl")
+     include("UsbPwr.asl")
++    include("MSFTThermal.asl")
+   }
+ }
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Acpi/Tcg2Acpi.c b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Acpi/Tcg2Acpi.c
+new file mode 100644
+index 00000000..4caaef26
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Acpi/Tcg2Acpi.c
+@@ -0,0 +1,193 @@
++/** @file
++  This driver implements TPM 2.0 definition block in ACPI table and
++  populates registered SMI callback functions for Tcg2 physical presence
++  and MemoryClear to handle the requests for ACPI method. It needs to be
++  used together with Tcg2 MM drivers to exchange information on registered
++  SwSmiValue and allocated NVS region address.
++
++  Caution: This module requires additional review when modified.
++  This driver will have external input - variable and ACPINvs data in SMM mode.
++  This external input must be validated carefully to avoid security issue.
++
++Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
++Copyright (c) 2015 - 2018, Intel Corporation. All rights reserved.<BR>
++Copyright (c) Microsoft Corporation.
++SPDX-License-Identifier: BSD-2-Clause-Patent
++
++**/
++
++#include <PiDxe.h>
++
++#include <IndustryStandard/Tpm2Acpi.h>
++
++#include <Guid/TpmInstance.h>
++#include <Guid/TpmNvsMm.h>
++#include <Guid/PiSmmCommunicationRegionTable.h>
++
++#include <Protocol/AcpiTable.h>
++#include <Protocol/Tcg2Protocol.h>
++#include <Protocol/MmCommunication.h>
++
++#include <Library/BaseLib.h>
++#include <Library/BaseMemoryLib.h>
++#include <Library/DxeServicesLib.h>
++#include <Library/UefiBootServicesTableLib.h>
++#include <Library/DebugLib.h>
++#include <Library/PcdLib.h>
++#include <Library/PrintLib.h>
++#include <Library/TpmMeasurementLib.h>
++#include <Library/Tpm2DeviceLib.h>
++#include <Library/Tpm2CommandLib.h>
++#include <Library/UefiLib.h>
++#include <Library/MmUnblockMemoryLib.h>
++#include <Library/UefiRuntimeServicesTableLib.h>
++#include <Include/AcpiPlatform.h>
++#include <PlatformSetupVar.h>
++
++#define TPM_DISABLE  0
++#define DTPM_ENABLE  1
++#define FTPM_ENABLE  2
++
++#ifdef EFI_TPM2_ACPI_TABLE_START_METHOD_COMMAND_RESPONSE_BUFFER_INTERFACE_WITH_TREE
++#else
++#define EFI_TPM2_ACPI_TABLE_START_METHOD_COMMAND_RESPONSE_BUFFER_INTERFACE_WITH_TREE  0x09
++#endif
++
++#ifdef EFI_TPM2_ACPI_TABLE_START_METHOD_COMMAND_RESPONSE_BUFFER_INTERFACE_WITH_SPB
++#else
++#define EFI_TPM2_ACPI_TABLE_START_METHOD_COMMAND_RESPONSE_BUFFER_INTERFACE_WITH_SPB  0x0A
++#endif
++
++STATIC UINT8  TPMDeviceSelect = 255;
++
++EFI_TPM2_ACPI_TABLE  mTpm2AcpiTemplate = {
++  {
++    EFI_ACPI_5_0_TRUSTED_COMPUTING_PLATFORM_2_TABLE_SIGNATURE,
++    sizeof (mTpm2AcpiTemplate),
++    EFI_TPM2_ACPI_TABLE_REVISION,
++    0,                          // Checksum will be updated at runtime
++    EFI_ACPI_OEM_ID_PCI,        // OEMID is a 6 bytes long field
++    EFI_ACPI_OEM_TABLE_ID,      // OEM table identification(8 bytes long)
++    EFI_ACPI_OEM_REVISION,      // OEM revision number
++    EFI_ACPI_CREATOR_ID,        // Creator vendor ID
++    EFI_ACPI_CREATOR_REVISION,  // Creator revision number
++  },
++  0,                                                                            // Flag
++  FixedPcdGet64 (PcdTpm2AcpiBufferBase),                                        // Control Area
++  EFI_TPM2_ACPI_TABLE_START_METHOD_COMMAND_RESPONSE_BUFFER_INTERFACE_WITH_TREE, // StartMethod
++};
++
++
++/**
++  Publish TPM2 ACPI table
++
++  @retval   EFI_SUCCESS     The TPM2 ACPI table is published successfully.
++  @retval   Others          The TPM2 ACPI table is not published.
++
++**/
++EFI_STATUS
++PublishTpm2 (
++  VOID
++  )
++{
++  EFI_STATUS               Status;
++  EFI_ACPI_TABLE_PROTOCOL  *AcpiTable;
++  UINTN                    TableKey;
++
++  switch (TPMDeviceSelect) {
++    case DTPM_ENABLE:
++    {
++      mTpm2AcpiTemplate.AddressOfControlArea = 0;
++      mTpm2AcpiTemplate.StartMethod          = EFI_TPM2_ACPI_TABLE_START_METHOD_COMMAND_RESPONSE_BUFFER_INTERFACE_WITH_SPB;
++      break;
++    }
++    case FTPM_ENABLE:
++    {
++      mTpm2AcpiTemplate.AddressOfControlArea = FixedPcdGet64 (PcdTpm2AcpiBufferBase);
++      mTpm2AcpiTemplate.StartMethod          = EFI_TPM2_ACPI_TABLE_START_METHOD_COMMAND_RESPONSE_BUFFER_INTERFACE_WITH_TREE;
++      break;
++    }
++    default:
++      return EFI_SUCCESS;
++  }
++
++  //
++  // Measure to PCR[0] with event EV_POST_CODE ACPI DATA.
++  // The measurement has to be done before any update.
++  // Otherwise, the PCR record would be different after event log update
++  // or the PCD configuration change.
++  //
++  TpmMeasureAndLogData (
++    0,
++    EV_POST_CODE,
++    EV_POSTCODE_INFO_ACPI_DATA,
++    ACPI_DATA_LEN,
++    &mTpm2AcpiTemplate,
++    mTpm2AcpiTemplate.Header.Length
++    );
++
++  //
++  // Construct ACPI table
++  //
++  Status = gBS->LocateProtocol (&gEfiAcpiTableProtocolGuid, NULL, (VOID **)&AcpiTable);
++  ASSERT_EFI_ERROR (Status);
++
++  Status = AcpiTable->InstallAcpiTable (
++                        AcpiTable,
++                        &mTpm2AcpiTemplate,
++                        mTpm2AcpiTemplate.Header.Length,
++                        &TableKey
++                        );
++  ASSERT_EFI_ERROR (Status);
++
++  return Status;
++}
++
++/**
++  The driver's entry point.
++
++  It patches and installs ACPI tables used for handling TPM physical presence
++  and Memory Clear requests through ACPI method.
++
++  @param[in] ImageHandle  The firmware allocated handle for the EFI image.
++  @param[in] SystemTable  A pointer to the EFI System Table.
++
++  @retval EFI_SUCCESS     The entry point is executed successfully.
++  @retval Others          Some error occurs when executing this entry point.
++
++**/
++EFI_STATUS
++EFIAPI
++InitializeTcgAcpi (
++  IN EFI_HANDLE        ImageHandle,
++  IN EFI_SYSTEM_TABLE  *SystemTable
++  )
++{
++  EFI_STATUS           Status = EFI_SUCCESS;
++  PLATFORM_SETUP_DATA  PlatformSetupVar;
++  UINTN                VarSize = sizeof (PLATFORM_SETUP_DATA);
++
++  if (TPMDeviceSelect == 255) {
++    Status = gRT->GetVariable (
++                    PLATFORM_SETUP_VAR,
++                    &gPlatformSetupVariableGuid,
++                    NULL,
++                    &VarSize,
++                    &PlatformSetupVar
++                    );
++    if (EFI_ERROR (Status)) {
++      DEBUG ((DEBUG_ERROR, "%a EfiGetVariable failed: %r\n", __FUNCTION__, Status));
++      return Status;
++    }
++
++    TPMDeviceSelect = PlatformSetupVar.TPMDeviceSelect;
++  }
++
++  //
++  // Set TPM2 ACPI table
++  //
++  Status = PublishTpm2 ();
++  ASSERT_EFI_ERROR (Status);
++
++  return EFI_SUCCESS;
++}
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Acpi/Tcg2Acpi.inf b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Acpi/Tcg2Acpi.inf
+new file mode 100644
+index 00000000..10355c1c
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Acpi/Tcg2Acpi.inf
+@@ -0,0 +1,71 @@
++## @file
++#  Provides ACPI methods for TPM 2.0 support
++#
++#  Spec Compliance Info:
++#     "TCG ACPI Specification Version 1.2 Revision 8"
++#     "Physical Presence Interface Specification Version 1.30 Revision 00.52"
++#       along with
++#     "Errata Version 0.4 for TCG PC Client Platform Physical Presence Interface Specification"
++#     "Platform Reset Attack Mitigation Specification Version 1.00"
++#    TPM2.0 ACPI device object
++#     "TCG PC Client Platform Firmware Profile Specification for TPM Family 2.0 Level 00 Revision 1.03 v51"
++#       along with
++#     "Errata for PC Client Specific Platform Firmware Profile Specification Version 1.0 Revision 1.03"
++#
++#  This driver implements TPM 2.0 definition block in ACPI table and
++#  populates registered SMI callback functions for Tcg2 physical presence
++#  and MemoryClear to handle the requests for ACPI method. It needs to be
++#  used together with Tcg2 MM drivers to exchange information on registered
++#  SwSmiValue and allocated NVS region address.
++#
++#  Caution: This module requires additional review when modified.
++#  This driver will have external input - variable and ACPINvs data in SMM mode.
++#  This external input must be validated carefully to avoid security issue.
++#
++# Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
++# SPDX-License-Identifier: BSD-2-Clause-Patent
++#
++##
++
++[Defines]
++  INF_VERSION                    = 0x00010005
++  BASE_NAME                      = Tcg2Acpi
++  FILE_GUID                      = 0D4BBF18-C2CC-4C23-BD63-BFDAD4C710D2
++  MODULE_TYPE                    = DXE_DRIVER
++  PI_SPECIFICATION_VERSION       = 0x0001000A
++  VERSION_STRING                 = 1.0
++  ENTRY_POINT                    = InitializeTcgAcpi
++
++[Sources]
++  Tcg2Acpi.c
++
++[Packages]
++  MdePkg/MdePkg.dec
++  MdeModulePkg/MdeModulePkg.dec
++  SecurityPkg/SecurityPkg.dec
++  Platform/CIX/Sky1/Sky1.dec
++  Silicon/CIX/Sky1/CixPkg.dec
++
++[LibraryClasses]
++  BaseLib
++  BaseMemoryLib
++  UefiDriverEntryPoint
++  UefiBootServicesTableLib
++  DebugLib
++  DxeServicesLib
++  TpmMeasurementLib
++  Tpm2CommandLib
++  Tcg2PhysicalPresenceLib
++  PcdLib
++
++[Guids]
++  gPlatformSetupVariableGuid
++
++[Protocols]
++  gEfiAcpiTableProtocolGuid
++
++[Pcd]
++  gCixPlatformTokenSpaceGuid.PcdTpm2AcpiBufferBase
++
++[Depex]
++  TRUE
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Include/Library/DTpmDeviceLib.h b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Include/Library/DTpmDeviceLib.h
+index 4b19c8c4..bd5319f9 100644
+--- a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Include/Library/DTpmDeviceLib.h
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Include/Library/DTpmDeviceLib.h
+@@ -2,6 +2,7 @@
+   This library abstract how to access TPM2 hardware device.
+ 
+ Copyright (c) 2013 - 2018, Intel Corporation. All rights reserved. <BR>
++Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
+ SPDX-License-Identifier: BSD-2-Clause-Patent
+ 
+ **/
+@@ -50,8 +51,6 @@ DTpmRequestUseTpm (
+ /**
+   This service register TPM2 device.
+ 
+-  @param Tpm2Device  TPM2 device
+-
+   @retval EFI_SUCCESS          This TPM2 device is registered successfully.
+   @retval EFI_UNSUPPORTED      System does not support register this TPM2 device.
+   @retval EFI_ALREADY_STARTED  System already register this TPM2 device.
+@@ -62,4 +61,17 @@ DTpmRegisterTpm2DeviceLib (
+   VOID
+   );
+ 
++/**
++
++  @retval     EFI_SUCCESS  The register satisfies the check bit.
++  @retval     EFI_TIMEOUT  The register can't run into the expected status in time.
++  @retval     EFI_NOT_READY  The value of register is not valid
++  @retval     EFI_NOT_FOUND  The TPM is not found
++**/
++EFI_STATUS
++EFIAPI
++DTpmActiveLocality (
++  VOID
++  );
++
+ #endif
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmDeviceLib.c b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmDeviceLib.c
+new file mode 100644
+index 00000000..20bd80e3
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmDeviceLib.c
+@@ -0,0 +1,823 @@
++/*++
++
++Copyright (c)  1999  - 2015, Intel Corporation. All rights reserved
++Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
++
++  SPDX-License-Identifier: BSD-2-Clause-Patent
++
++--*/
++
++#include <Uefi.h>
++#include <Library/PcdLib.h>
++#include <Library/UefiBootServicesTableLib.h>
++#include <Library/DTpmDeviceLib.h>
++#include <Library/DebugLib.h>
++#include <Library/BaseMemoryLib.h>
++#include <Library/MemoryAllocationLib.h>
++#include <Library/DevicePathLib.h>
++#include <Protocol/Spi.h>
++#include <Library/TimerLib.h>
++#include <Library/Tpm2CommandLib.h>
++#include <string.h>
++
++#include "DTpmFifo.h"
++
++#define TPM2_Locality  0
++#define TPM_SPI_HEADER 4
++
++SPI_HOST_PROTOCOL  *SpiHostProtocol = NULL;
++SPI_DEVICE         *SpiTpmDevice    = NULL;
++
++/**
++  The constructor function for DTpmDeviceLib.
++
++  This constructor locates the SPI host controller that matches the configured
++  SPI bus number (from PCD), opens the CixSpiHostProtocol on it, and sets up
++  the SPI device for the TPM with the configured chip-select, mode and frequency.
++  It caches the SPI device handle for later use by the TPM library.
++
++  @param  VOID                This constructor takes no parameters.
++
++  @retval EFI_SUCCESS         The SPI host was successfully located and the TPM
++                              SPI device was successfully set up.
++  @retval EFI_NOT_FOUND       No SPI host controller matching the configured bus
++                              number was found.
++  @retval EFI_ERROR           Other errors occurred during handle location,
++                              protocol opening, or device setup.
++**/
++EFI_STATUS
++EFIAPI
++DTpmDeviceLibConstructor (
++  VOID
++  )
++{
++  EFI_STATUS       Status        = EFI_SUCCESS;
++  UINTN            HandleCount   = 0;
++  EFI_HANDLE       *HandleBuffer = NULL;
++  UINT32           Index;
++  SPI_DEVICE_PATH  *DevicePath;
++  UINT8            SpiBus = FixedPcdGet8 (PcdDTPMSpiBus);
++  UINT8            SpiCs  = FixedPcdGet8 (PcdDTPMSpiChipSelect);
++
++  Status = gBS->LocateHandleBuffer (
++                  ByProtocol,
++                  &gCixSpiHostProtocolGuid,
++                  NULL,
++                  &HandleCount,
++                  &HandleBuffer
++                  );
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: Locate SPI Host Handle Buffer %g fail, status %r\n",
++      __FUNCTION__,
++      &gCixSpiHostProtocolGuid,
++      Status
++      ));
++    return Status;
++  }
++
++  for (Index = 0; Index < HandleCount; Index++) {
++    DevicePath = (SPI_DEVICE_PATH *)DevicePathFromHandle (HandleBuffer[Index]);
++    if (!DevicePath) {
++      continue;
++    }
++
++    if (DevicePath->Bus == SpiBus) {
++      break;
++    }
++  }
++
++  if (Index == HandleCount) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: SPI Host [%d] is not found\n",
++      __FUNCTION__,
++      SpiBus
++      ));
++    Status = EFI_NOT_FOUND;
++  } else {
++    Status = gBS->HandleProtocol (
++                    HandleBuffer[Index],
++                    &gCixSpiHostProtocolGuid,
++                    (VOID **)&SpiHostProtocol
++                    );
++    if (EFI_ERROR (Status)) {
++      SpiHostProtocol = NULL;
++
++      DEBUG ((
++        DEBUG_ERROR,
++        "%a: Locate SPI Host [%d] Handle Buffer %r\n",
++        __FUNCTION__,
++        SpiBus,
++        Status
++        ));
++    }
++  }
++
++  if (SpiTpmDevice == NULL) {
++    SpiTpmDevice = SpiHostProtocol->Setup (
++                                      SpiHostProtocol,
++                                      SpiCs,
++                                      SPI_MODE0,
++                                      5000000
++                                      );
++  }
++
++  if (HandleBuffer) {
++    FreePool (HandleBuffer);
++  }
++
++  return Status;
++}
++
++/*
++    This function will remove the first 4 bytes of spi communication header in the output and reverse each subsequent 4 bytes
++*/
++VOID
++EFIAPI
++DataAdjust (
++  OUT UINT8   *dest,
++  IN  UINT8   *src,
++  IN  UINT32  Size
++  )
++{
++  UINT8  Div  = Size / 4;
++  UINT8  Rest = Size % 4;
++  UINTN  i    = 0;
++
++  for ( ; i < Div - 1; i++) {
++    for (UINTN j = 0; j < 4; j++) {
++      dest[i * 4 + j] = *(src + (i+2) * 4 - 1 - j);
++    }
++  }
++
++  if (Rest > 0) {
++    for (UINTN j = 0; j < 4 && Rest > 0; j++) {
++      dest[i * 4 + j] = src[ (i+2) * 4 - j];
++      Rest --;
++    }
++  }
++
++}
++
++EFI_STATUS
++EFIAPI
++Tpm2RegisterWrite (
++  IN UINT32  registerOffset,
++  IN UINT8   WriteLength,
++  IN UINT32  InputData
++  )
++{
++  EFI_STATUS  Status       = TRUE;
++  UINT8       Div          = WriteLength / 4;
++  UINT8       Rest         = WriteLength % 4;
++  UINTN       Len          = 4 + 4 * (Div + (Rest > 0 ? 1 : 0));
++  UINT32      RegisterAddr = TPM2_BASE_ADDRESS + registerOffset;
++  UINT8       *Txdata      = (UINT8 *)AllocateZeroPool (Len);
++  UINT8       *Rxdata      = (UINT8 *)AllocateZeroPool (Len);
++
++  for (UINTN i = 0; i < 3; i++) {
++    Txdata[i] = (RegisterAddr >> (i * 8)) & 0xFF;
++  }
++
++  Txdata[3] = WriteLength-1;
++  for (UINTN i = 4; i < Len; i++) {
++    Txdata[i] = (InputData >> ((7-i) * 8)) & 0xFF;
++  }
++
++  SpiTpmDevice->TxBytes = Len;
++  SpiTpmDevice->TxBuf   = Txdata;
++  SpiTpmDevice->RxBytes = Len;
++  SpiTpmDevice->RxBuf   = Rxdata;
++
++  SpiHostProtocol->ChipSelect (SpiHostProtocol, SpiTpmDevice);
++  Status = SpiHostProtocol->Transfer (SpiHostProtocol, SpiTpmDevice);
++  SpiHostProtocol->ChipUnselect (SpiHostProtocol, SpiTpmDevice);
++  FreePool (Txdata);
++  FreePool (Rxdata);
++  return Status;
++}
++
++EFI_STATUS
++EFIAPI
++Tpm2RegisterRead (
++  IN UINT32  registerOffset,
++  IN UINT8   ReadLength,
++  OUT UINT8  *Outdata
++  )
++{
++  EFI_STATUS  Status       = TRUE;
++  UINT8       Div          = ReadLength / 4;
++  UINT8       Rest         = ReadLength % 4;
++  UINTN       Len          = 4 + 4 * (Div + (Rest > 0 ? 1 : 0));
++  UINT32      RegisterAddr = TPM2_BASE_ADDRESS + registerOffset;
++  UINT8       *Txdata      = (UINT8 *)AllocateZeroPool (Len);
++  UINT8       *Rxdata      = (UINT8 *)AllocateZeroPool (Len);
++
++  for (UINTN i = 0; i < 3; i++) {
++    Txdata[i] = (RegisterAddr >> (i * 8)) & 0xFF;
++  }
++
++  Txdata[3] = BIT7 | (ReadLength-1);
++
++  SpiTpmDevice->TxBytes = Len;
++  SpiTpmDevice->TxBuf   = Txdata;
++  SpiTpmDevice->RxBytes = Len;
++  SpiTpmDevice->RxBuf   = Rxdata;
++
++  SpiHostProtocol->ChipSelect (SpiHostProtocol, SpiTpmDevice);
++  Status = SpiHostProtocol->Transfer (SpiHostProtocol, SpiTpmDevice);
++  SpiHostProtocol->ChipUnselect (SpiHostProtocol, SpiTpmDevice);
++
++  memcpy (Outdata, Rxdata, Len * sizeof (UINT8));
++
++  FreePool (Txdata);
++  FreePool (Rxdata);
++  return Status;
++}
++
++/**
++  Check whether the value of a TPM chip register satisfies the input BIT setting.
++
++  @param[in]  RegisterOffset     Address port of register to be checked.
++  @param[in]  BitSet       Check these data bits are set.
++  @param[in]  BitClear     Check these data bits are clear.
++  @param[in]  TimeOut      The max wait time (unit MicroSecond) when checking register.
++
++  @retval     EFI_SUCCESS  The register satisfies the check bit.
++  @retval     EFI_TIMEOUT  The register can't run into the expected status in time.
++**/
++EFI_STATUS
++Tpm2WaitRegisterBits (
++  IN      UINT32  RegisterOffset,
++  IN      UINT32  BitSet,
++  IN      UINT32  BitClear,
++  IN      UINT32  TimeOut
++  )
++{
++  UINT32  WaitTime;
++  UINT8   *ResponseData = (UINT8 *)AllocateZeroPool (100);
++  UINT8   DataLength    = 4;
++  UINT32  RegisterData  = 0;
++
++  for (WaitTime = 0; WaitTime < TimeOut; WaitTime += 100) {
++    Tpm2RegisterRead (RegisterOffset, DataLength, ResponseData);
++
++    RegisterData = (UINT32)(ResponseData[4] << 24) |
++                   (UINT32)(ResponseData[5] << 16) |
++                   (UINT32)(ResponseData[6] << 8) |
++                   (UINT32)(ResponseData[7]);
++
++    if (((RegisterData & BitSet) == BitSet) && ((RegisterData & BitClear) == 0)) {
++      FreePool (ResponseData);
++      return EFI_SUCCESS;
++    }
++
++    MicroSecondDelay (100);
++  }
++
++  FreePool (ResponseData);
++  return EFI_TIMEOUT;
++}
++
++/**
++
++  @retval     EFI_SUCCESS  The register satisfies the check bit.
++  @retval     EFI_TIMEOUT  The register can't run into the expected status in time.
++  @retval     EFI_NOT_READY  The value of register is not valid
++  @retval     EFI_NOT_FOUND  The TPM is not found
++**/
++EFI_STATUS
++EFIAPI
++DTpmActiveLocality (
++  )
++{
++  EFI_STATUS  Status        = EFI_SUCCESS;
++  UINT8       *ResponseData = (UINT8 *)AllocateZeroPool (100);
++  UINT8       DataLength    = 1;
++  UINT32      AccessData    = 0;
++
++  Tpm2RegisterRead (TPM2_ACCESS (TPM2_Locality), DataLength, ResponseData);
++
++  for (UINTN i = 0; i < 4; i++) {
++    AccessData |= (UINT32)(ResponseData[i + 4] << ((3 - i) * 8));
++  }
++
++  if (AccessData == 0xFFFFFFFF) {
++    FreePool (ResponseData);
++    return EFI_NOT_FOUND;
++  }
++
++  if ((AccessData & TPM2_ACCESS_VALID) != TPM2_ACCESS_VALID) {
++    FreePool (ResponseData);
++    return EFI_NOT_READY;
++  }
++
++  if ((AccessData & TPM2_ACCESS_ACTIVE_LOCALITY) != TPM2_ACCESS_ACTIVE_LOCALITY) {
++    Tpm2RegisterWrite (
++      TPM2_ACCESS (TPM2_Locality),
++      DataLength,
++      TPM2_ACCESS_REQUEST_USE
++      );
++    Status = Tpm2WaitRegisterBits (
++               TPM2_ACCESS (TPM2_Locality),
++               TPM2_ACCESS_ACTIVE_LOCALITY,
++               0,
++               TPM2_TIMEOUT_A
++               );
++  }
++
++  FreePool (ResponseData);
++  return Status;
++}
++
++/**
++  Set TPM chip to ready state by setting TPM2_STS_COMMAND_READY
++  to Status Register in time.
++
++  @retval    EFI_SUCCESS           TPM chip enters into ready state.
++  @retval    EFI_TIMEOUT           TPM chip can't be set to ready state in time.
++**/
++EFI_STATUS
++DTpmPrepareCommand (
++  )
++{
++  EFI_STATUS  Status        = EFI_SUCCESS;
++  UINT8       *ResponseData = (UINT8 *)AllocateZeroPool (100);
++  UINT8       DataLength    = 4;
++  UINT32      STSData       = 0;
++
++  Tpm2RegisterRead (TPM2_STS (TPM2_Locality), DataLength, ResponseData);
++  for (UINTN i = 0; i < 4; i++) {
++    STSData |= (UINT32)ResponseData[i + 4] << ((3 - i) * 8);
++  }
++
++  if ((STSData & TPM2_STS_COMMAND_READY) != TPM2_STS_COMMAND_READY) {
++    Tpm2RegisterWrite (
++      TPM2_STS (TPM2_Locality),
++      DataLength,
++      TPM2_STS_COMMAND_READY
++      );
++    Status = Tpm2WaitRegisterBits (
++               TPM2_STS (TPM2_Locality),
++               TPM2_STS_COMMAND_READY,
++               0,
++               TPM2_TIMEOUT_B
++               );
++  }
++
++  FreePool (ResponseData);
++  return Status;
++}
++
++/**
++  Get BurstCount by reading the burstCount field of a TPM register
++
++  @retval     EFI_SUCCESS             Get BurstCount.
++  @retval     EFI_NOT_READY           BurstCount can't be got.
++**/
++EFI_STATUS
++Tpm2ReadBurstCount (
++  OUT UINT32  *BurstCount
++  )
++{
++  UINT8   *ResponseData = (UINT8 *)AllocateZeroPool (100);
++  UINT32  DataLength    = 4;
++
++  for (UINTN wait = 0; wait <= TPM2_TIMEOUT_A; wait += 500) {
++    *BurstCount = 0;
++    Tpm2RegisterRead (TPM2_STS (TPM2_Locality), DataLength, ResponseData);
++    *BurstCount |= (UINT32)ResponseData[5] << 8;
++    *BurstCount |= (UINT32)ResponseData[6];
++    if (*BurstCount > 0) {
++      FreePool (ResponseData);
++      return EFI_SUCCESS;
++    }
++
++    MicroSecondDelay (500);
++  }
++
++  FreePool (ResponseData);
++  return EFI_NOT_READY;
++}
++
++EFI_STATUS
++Tpm2WriteCommand (
++  IN UINT32  CommandLen,
++  IN UINT8   *CommandBlock
++  )
++{
++  EFI_STATUS  Status       = EFI_SUCCESS;
++  UINTN       DataFifoAddr = TPM2_BASE_ADDRESS + TPM2_DATA_FIFO (TPM2_Locality);
++  UINT8       Div          = CommandLen / 4;
++  UINT8       Rest         = CommandLen % 4;
++  UINTN       Len          = 4 + 4 * (Div + (Rest > 0 ? 1 : 0));
++  UINT8       *Txdata      = (UINT8 *)AllocateZeroPool (Len);
++  UINT8       *Rxdata      = (UINT8 *)AllocateZeroPool (Len);
++
++  for (UINTN i = 0; i < 3; i++) {
++    Txdata[i] = (DataFifoAddr >> (i * 8)) & 0xFF;
++  }
++
++  Txdata[3] = CommandLen-1;
++  for (UINTN i = 1; i <= Div; i++) {
++    for (UINTN j = 0; j < 4; j++) {
++      Txdata[i * 4 + j] = *(CommandBlock + i * 4 - 1 - j);
++    }
++  }
++
++  if (Rest > 0) {
++    UINTN  index = 1;
++    for (UINTN j = 0; j < 4; j++) {
++      if (4 - Rest++ > 0) {
++        Txdata[index * 4 + j] = 0x00;
++      } else {
++        Txdata[index * 4 + j] = *(CommandBlock + index * 4 - 1 - j);
++      }
++    }
++  }
++
++  SpiTpmDevice->TxBytes = Len;
++  SpiTpmDevice->TxBuf   = Txdata;
++  SpiTpmDevice->RxBytes = Len;
++  SpiTpmDevice->RxBuf   = Rxdata;
++
++  SpiHostProtocol->ChipSelect (SpiHostProtocol, SpiTpmDevice);
++  Status = SpiHostProtocol->Transfer (SpiHostProtocol, SpiTpmDevice);
++  SpiHostProtocol->ChipUnselect (SpiHostProtocol, SpiTpmDevice);
++  FreePool (Txdata);
++  FreePool (Rxdata);
++  return Status;
++}
++
++EFI_STATUS
++Tpm2WriteCommandWithoutLastFourBytes (
++  IN UINT32  CommandLen,
++  IN UINT8   *CommandBlock
++  )
++{
++  EFI_STATUS  Status           = EFI_SUCCESS;
++  UINT8       AlreadyWriteSize = 0;
++  UINT8       CurWriteSize     = 0;
++  UINT32      *burstCount      = (UINT32 *)AllocateZeroPool (4);
++
++  while (AlreadyWriteSize < CommandLen) {
++    Status = Tpm2ReadBurstCount (burstCount);
++    if (EFI_ERROR (Status)) {
++      DEBUG ((
++        DEBUG_ERROR,
++        "%a: BurstCount is not ready, status %r\n",
++        __FUNCTION__,
++        Status
++        ));
++      return Status;
++    }
++
++    CurWriteSize = (*burstCount) / 4 * 4;
++
++    /* To avoid the write timeout caused by the command being too long,
++     * limit the command size to 32bytes per write
++    */
++    if (CurWriteSize > 24) {
++      CurWriteSize = 24;
++    }
++
++    if (CurWriteSize < CommandLen - AlreadyWriteSize) {
++      Tpm2WriteCommand (CurWriteSize, CommandBlock + AlreadyWriteSize);
++      AlreadyWriteSize += CurWriteSize;
++    } else {
++      Tpm2WriteCommand (CommandLen - AlreadyWriteSize, CommandBlock + AlreadyWriteSize);
++      AlreadyWriteSize = CommandLen;
++    }
++  }
++
++  FreePool (burstCount);
++  return Status;
++}
++
++EFI_STATUS
++EFIAPI
++Tpm2ReadCommandResponse (
++  IN  UINT32  InResponseSize,
++  OUT UINT8   *ResponseData
++  )
++{
++  EFI_STATUS  Status;
++  UINT8       *OutputBlockTemp   = (UINT8 *)AllocateZeroPool (8 + InResponseSize);
++  UINTN       AlreadyReadSize    = 0;
++  UINT32      *burstCount        = (UINT32 *)AllocateZeroPool (4);
++  UINTN       CurReadSize        = 0;
++  UINTN       ResponseHeaderSize = sizeof(TPM2_RESPONSE_HEADER);
++  UINT32      ResponseSize       = 0;
++  TPM_RC      ResponseCode       = 0;
++
++  //
++  // Get response data header
++  //
++  while (AlreadyReadSize < ResponseHeaderSize) {
++    Status = Tpm2ReadBurstCount (burstCount);
++    if (EFI_ERROR (Status)) {
++      DEBUG ((
++        DEBUG_ERROR,
++        "%a: BurstCount is not ready, status %r\n",
++        __FUNCTION__,
++        Status
++        ));
++      goto Exit;
++    }
++    if(*burstCount >= ResponseHeaderSize) {
++      CurReadSize = ResponseHeaderSize;
++    }else{
++      CurReadSize = *burstCount;
++    }
++
++    Tpm2RegisterRead (TPM2_DATA_FIFO (TPM2_Locality), CurReadSize, OutputBlockTemp);
++    DataAdjust (ResponseData + AlreadyReadSize, OutputBlockTemp, CurReadSize + TPM_SPI_HEADER);
++    AlreadyReadSize += CurReadSize;
++  }
++
++  TPM2_RESPONSE_HEADER  *TPM_response = (TPM2_RESPONSE_HEADER *)ResponseData;
++
++  ResponseCode = SwapBytes32 (TPM_response->responseCode);
++  if (ResponseCode != TPM_RC_SUCCESS) {
++    DEBUG ((DEBUG_ERROR, "[TPM] Command Execute Fail! ResponseCode is 0x%x\n", ResponseCode));
++    Status = EFI_DEVICE_ERROR;
++    goto Exit;
++  }
++
++  ResponseSize = SwapBytes32 (TPM_response->paramSize);
++  if (InResponseSize < ResponseSize) {
++    DEBUG ((DEBUG_ERROR, "[TPM] Response buffer is too small \n"));
++    Status = EFI_BUFFER_TOO_SMALL;
++    goto Exit;
++  }
++
++  // Continue reading the remaining data
++  while (AlreadyReadSize < ResponseSize) {
++    Status = Tpm2ReadBurstCount (burstCount);
++    if (EFI_ERROR (Status)) {
++      DEBUG ((
++        DEBUG_ERROR,
++        "%a: BurstCount is not ready, status %r\n",
++        __FUNCTION__,
++        Status
++        ));
++      goto Exit;
++    }
++
++    if(*burstCount >= ResponseSize - AlreadyReadSize) {
++      CurReadSize = ResponseSize - AlreadyReadSize;
++    }else{
++      CurReadSize = *burstCount;
++    }
++
++    Tpm2RegisterRead (TPM2_DATA_FIFO (TPM2_Locality), CurReadSize, OutputBlockTemp);
++    DataAdjust (ResponseData + AlreadyReadSize, OutputBlockTemp, CurReadSize + TPM_SPI_HEADER);
++    AlreadyReadSize += CurReadSize;
++  }
++
++Exit:
++  FreePool (OutputBlockTemp);
++  FreePool (burstCount);
++  return Status;
++}
++
++EFI_STATUS
++EFIAPI
++DTpmSubmitCommand (
++  IN UINT32      InputParameterBlockSize,
++  IN UINT8       *InputParameterBlock,
++  IN OUT UINT32  *OutputParameterBlockSize,
++  IN OUT UINT8   *OutputParameterBlock
++  )
++{
++  TPM2_COMMAND_HEADER  *commandheader;
++
++  commandheader =  (TPM2_COMMAND_HEADER *)InputParameterBlock;
++
++  EFI_STATUS  Status      = EFI_SUCCESS;
++  UINT32      *BurstCount = (UINT32 *)AllocateZeroPool (4);
++  TPM_RC      ResponseCode;
++
++  // first check if locality is active FIFO.activeLocality == 1
++  Status = DTpmActiveLocality ();
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: Locality Activation failed, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  Status = DTpmPrepareCommand ();
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: TPM is not Ready, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  // Send command to the data fifo except the last 4 bytes
++  UINT8  Div                = InputParameterBlockSize / 4;
++  UINT8  Rest               = InputParameterBlockSize % 4;
++  UINTN  StageOneCommandLen =  Rest > 0 ? Div*4 : (Div-1)*4;
++
++  Tpm2WriteCommandWithoutLastFourBytes (StageOneCommandLen, InputParameterBlock);
++
++  // check the Expect is set
++  Status = Tpm2WaitRegisterBits (
++             TPM2_STS (TPM2_Locality),
++             TPM2_STS_VALID | TPM2_STS_DATA_EXPECT,
++             0,
++             TPM2_CHECK_NOW
++             );
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: The Stage 1 command receive fail, Please check your command or resent, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  // Send command to the data fifo except the last 4 bytes
++  Tpm2WriteCommand (InputParameterBlockSize - StageOneCommandLen, InputParameterBlock + StageOneCommandLen);
++  Status = Tpm2WaitRegisterBits (
++             TPM2_STS (TPM2_Locality),
++             TPM2_STS_VALID,
++             TPM2_STS_DATA_EXPECT,
++             TPM2_TIMEOUT_C
++             );
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: The last command receive fail, Please check your commnand or resent, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  // send the TPMGO to execute command
++  Tpm2RegisterWrite (TPM2_STS (TPM2_Locality), 1, TPM2_STS_GO);
++  Status = Tpm2WaitRegisterBits (
++             TPM2_STS (TPM2_Locality),
++             TPM2_STS_VALID | TPM2_STS_DATA_AVAIL,
++             0,
++             TPM2_TIMEOUT_A
++             );
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: Can not execute the command in time! status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  Tpm2ReadCommandResponse (*OutputParameterBlockSize, OutputParameterBlock);
++  TPM2_RESPONSE_HEADER  *TPM_response = (TPM2_RESPONSE_HEADER *)OutputParameterBlock;
++
++  ResponseCode = SwapBytes32 (TPM_response->responseCode);
++  if (ResponseCode != TPM_RC_SUCCESS) {
++    DEBUG ((DEBUG_ERROR, "[TPM] Command Execute Fail! ResponseCode is 0x%x\n", ResponseCode));
++  }
++
++  // wait the TPM execute status clear
++  Status = Tpm2WaitRegisterBits (
++             TPM2_STS (TPM2_Locality),
++             TPM2_STS_VALID,
++             TPM2_STS_DATA_AVAIL,
++             TPM2_TIMEOUT_C
++             );
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: TPM execute status clear fail in time, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  // clear locality
++  Tpm2RegisterWrite (TPM2_ACCESS (TPM2_Locality), 1, TPM2_ACCESS_ACTIVE_LOCALITY);
++  Status = Tpm2WaitRegisterBits (
++             TPM2_ACCESS (TPM2_Locality),
++             TPM2_ACCESS_VALID,
++             TPM2_ACCESS_ACTIVE_LOCALITY,
++             TPM2_TIMEOUT_C
++             );
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: TPM locality active clear fail in time, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  FreePool (BurstCount);
++  return Status;
++}
++
++/**
++  This service requests use TPM2.
++
++  @retval EFI_SUCCESS      Get the control of TPM2 chip.
++  @retval EFI_NOT_FOUND    TPM2 not found.
++  @retval EFI_DEVICE_ERROR Unexpected device behavior.
++**/
++EFI_STATUS
++EFIAPI
++DTpmRequestUseTpm (
++  VOID
++  )
++{
++  EFI_STATUS  Status        = EFI_SUCCESS;
++  UINT8       *ResponseData = (UINT8 *)AllocateZeroPool (100);
++  UINT8       DataLength    = 4;
++  UINT32      InterfaceData = 0;
++  UINT32      InterfaceType = 0;
++
++  // first check if locality is active FIFO.activeLocality == 1
++  Status = DTpmActiveLocality ();
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: Locality Activation failed, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  Tpm2RegisterRead (TPM2_INTERFACE_ID (TPM2_Locality), DataLength, ResponseData);
++  for (UINTN i = 0; i < 4; i++) {
++    InterfaceData |= (UINT32)ResponseData[i+4] << ((3-i)*8);
++  }
++
++  InterfaceType = InterfaceData & 0x0F;
++  switch (InterfaceType) {
++    case TPM2_PTP_TYPE:
++      DEBUG ((DEBUG_INFO, "[TPM] TPM2 PTP interface is supported\n"));
++      return EFI_SUCCESS;
++    case TPM2_CRB_TYPE:
++      DEBUG ((DEBUG_INFO, "[TPM] TPM2 CRB interface is not supported\n"));
++      return EFI_DEVICE_ERROR;
++    case TPM2_TIS_TYPE:
++      DEBUG ((DEBUG_INFO, "[TPM] TPM2 TIS interface is not supported\n"));
++      return EFI_DEVICE_ERROR;
++    default:
++      DEBUG ((DEBUG_ERROR, "Unknown TPM2 interface id ! 0x%x\n", InterfaceType));
++      return EFI_DEVICE_ERROR;
++  }
++
++  // clear locality
++  Tpm2RegisterWrite (TPM2_ACCESS (TPM2_Locality), 1, TPM2_ACCESS_ACTIVE_LOCALITY);
++  Status = Tpm2WaitRegisterBits (
++             TPM2_ACCESS (TPM2_Locality),
++             TPM2_ACCESS_VALID,
++             TPM2_ACCESS_ACTIVE_LOCALITY,
++             TPM2_TIMEOUT_C
++             );
++  if (EFI_ERROR (Status)) {
++    DEBUG ((
++      DEBUG_ERROR,
++      "%a: TPM locality active clear fail in time, status %r\n",
++      __FUNCTION__,
++      Status
++      ));
++    return Status;
++  }
++
++  return Status;
++}
++
++/**
++  This service register TPM2 device.
++
++  @Param Tpm2Device  TPM2 device
++
++  @retval EFI_SUCCESS          This TPM2 device is registered successfully.
++  @retval EFI_UNSUPPORTED      System does not support register this TPM2 device.
++  @retval EFI_ALREADY_STARTED  System already register this TPM2 device.
++**/
++EFI_STATUS
++EFIAPI
++DTpmRegisterTpm2DeviceLib (
++  VOID
++  )
++{
++  Tpm2Startup (TPM_SU_CLEAR);
++  return EFI_UNSUPPORTED;
++}
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmDeviceLib.inf b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmDeviceLib.inf
+new file mode 100644
+index 00000000..1e0bd092
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmDeviceLib.inf
+@@ -0,0 +1,50 @@
++#/** @file
++#
++#
++# Copyright (c) 2007 - 2018, Intel Corporation. All rights reserved.<BR>
++# Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
++# SPDX-License-Identifier: BSD-2-Clause-Patent
++#
++#
++#
++#
++#**/
++
++
++[Defines]
++  INF_VERSION                    = 0x00010005
++  BASE_NAME                      = DTpmDeviceLib
++  FILE_GUID                      = 8E3B7D9C-B795-877E-E440-41DED31B68F1
++  MODULE_TYPE                    = BASE
++  VERSION_STRING                 = 1.0
++  LIBRARY_CLASS                  = DTpmDeviceLib | DXE_DRIVER DXE_SMM_DRIVER
++  CONSTRUCTOR                    = DTpmDeviceLibConstructor
++
++[Sources.common]
++  DTpmDeviceLib.c
++
++[Packages]
++  MdePkg/MdePkg.dec
++  MdeModulePkg/MdeModulePkg.dec
++  SecurityPkg/SecurityPkg.dec
++  Platform/CIX/Sky1/Sky1.dec
++  Silicon/CIX/Sky1/CixPkg.dec
++
++[LibraryClasses]
++  BaseLib
++  PcdLib
++  UefiBootServicesTableLib
++  TimerLib
++
++
++[Guids]
++
++[Pcd]
++  gCixPlatformTokenSpaceGuid.PcdDTPMSpiBus
++  gCixPlatformTokenSpaceGuid.PcdDTPMSpiChipSelect
++
++[Protocols]
++  gCixSpiHostProtocolGuid
++
++[Depex]
++  gCixSpiHostProtocolGuid
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmFifo.h b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmFifo.h
+new file mode 100644
+index 00000000..6dbf2d5f
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/DTpmDeviceLib/DTpmFifo.h
+@@ -0,0 +1,70 @@
++/** @file
++ *
++ *  Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
++ **/
++
++#ifndef ___TPM2_FIFO_H
++#define ___TPM2_FIFO_H
++
++#include <Library/BaseLib.h>
++
++#define TPM2_BASE_ADDRESS  0xD40000
++
++/* Register Space for FIFO TPM access where v represents locality */
++#define TPM2_ACCESS(v)          (0x0000 | (v) << 12)
++#define TPM2_INT_ENABLE(v)      (0x0008 | (v) << 12)
++#define TPM2_INT_VECTOR(v)      (0x000c | (v) << 12)
++#define TPM2_INT_STATUS(v)      (0x0010 | (v) << 12)
++#define TPM2_INT_CAPABILITY(v)  (0x0014 | (v) << 12)
++#define TPM2_STS(v)             (0x0018 | (v) << 12)
++#define TPM2_DATA_FIFO(v)       (0x0024 | (v) << 12)
++#define TPM2_INTERFACE_ID(v)    (0x0030 | (v) << 12)
++#define TPM2_XDATA_FIFO(v)      (0x0080 | (v) << 12)
++#define TPM2_DID_VID(v)         (0x0F00 | (v) << 12)
++#define TPM2_RID(v)             (0x0F04 | (v) << 12)
++
++/* Access Register */
++#define TPM2_ACCESS_ESTABLISHMENT    BIT0
++#define TPM2_ACCESS_REQUEST_USE      BIT1
++#define TPM2_ACCESS_REQUEST_PENDING  BIT2
++#define TPM2_ACCESS_ACTIVE_LOCALITY  BIT5
++#define TPM2_ACCESS_VALID            BIT7
++
++/* STS Register */
++#define TPM2_STS_RESPONSE_RETRY          BIT1
++#define TPM2_STS_SELF_TEST_DONE          BIT2
++#define TPM2_STS_DATA_EXPECT             BIT3
++#define TPM2_STS_DATA_AVAIL              BIT4
++#define TPM2_STS_GO                      BIT5
++#define TPM2_STS_COMMAND_READY           BIT6
++#define TPM2_STS_VALID                   BIT7
++#define TPM2_STS_COMMAND_CANCEL          BIT24
++#define TPM2_STS_RESET_ESTABLISMENT_BIT  BIT25
++#define TPM2_STS_FAMILY_TPM2             BIT26
++#define TPM2_STS_FAMILY_MASK             3 << 26
++#define TPM2_STS_BURST_COUNT_MASK        0xFFFF << 8
++#define TPM2_STS_BURST_COUNT_SHIFT       8
++#define TPM2_STS_READ_ZERO               0x23
++
++/* INT_ENABLE Register */
++#define TPM2_INT_DATA_AVAIL_INT       BIT0
++#define TPM2_INT_STS_VALID_INT        BIT1
++#define TPM2_INT_LOCALITY_CHANGE_INT  BIT2
++#define TPM2_INT_CMD_READY_INT        BIT7
++#define TPM2_GLOBAL_INT_ENABLE        BIT31
++
++/* INTERFACE TYPE */
++#define TPM2_PTP_TYPE  0x00
++#define TPM2_CRB_TYPE  0x01
++#define TPM2_TIS_TYPE  0x0F
++
++//
++// Default TimeOut value
++//
++#define TPM2_TIMEOUT_A  (750  * 1000)               // 750ms
++#define TPM2_TIMEOUT_B  (2000 * 1000)               // 2s
++#define TPM2_TIMEOUT_C  (200  * 1000)               // 200ms
++#define TPM2_TIMEOUT_D  (30   * 1000)               // 30ms
++#define TPM2_CHECK_NOW  (30)                        // not wait
++
++#endif
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/FTpmDeviceLibNull/FTpmDeviceLibNull.c b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/FTpmDeviceLibNull/FTpmDeviceLibNull.c
+new file mode 100644
+index 00000000..fe8a4013
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/FTpmDeviceLibNull/FTpmDeviceLibNull.c
+@@ -0,0 +1,105 @@
++/** @file
++  Ihis library is TPM2 TREE protocol lib.
++
++Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
++This program and the accompanying materials
++are licensed and made available under the terms and conditions of the BSD License
++which accompanies this distribution.  The full text of the license may be found at
++http://opensource.org/licenses/bsd-license.php
++
++THE PROGRAM IS DISTRIBUTED UNDER THE BSD LICENSE ON AN "AS IS" BASIS,
++WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
++
++**/
++
++#include <Library/DebugLib.h>
++#include <Library/BaseLib.h>
++#include <Library/BaseMemoryLib.h>
++#include <Library/MemoryAllocationLib.h>
++#include <Library/DebugLib.h>
++#include <Library/UefiBootServicesTableLib.h>
++#include <Library/DxeServicesTableLib.h>
++#include <Library/PcdLib.h>
++#include <Library/FTpmDeviceLib.h>
++#include <Library/OpteeClientApiLib.h>
++#include <Library/tee_client_api.h>
++#include <Library/Tcg2PhysicalPresenceLib.h>
++
++#include <Protocol/TrEEProtocol.h>
++#include <Protocol/FTPMInitProtocol.h>
++#include <Library/OpteeTrustedAppGuids.h>
++
++#include <IndustryStandard/Tpm20.h>
++#include <IndustryStandard/Tpm2Acpi.h>
++
++EFI_STATUS
++EFIAPI
++FTpmSubmitCommand (
++  IN UINT32      InputParameterBlockSize,
++  IN UINT8       *InputParameterBlock,
++  IN OUT UINT32  *OutputParameterBlockSize,
++  IN UINT8       *OutputParameterBlock
++  )
++{
++  return EFI_UNSUPPORTED;
++}
++
++EFI_STATUS
++EFIAPI
++FTpmRequestUseTpm (
++  VOID
++  )
++{
++  return EFI_UNSUPPORTED;
++}
++
++EFI_STATUS
++EFIAPI
++FTpmOpenSession (
++  VOID
++  )
++{
++  return EFI_UNSUPPORTED;
++}
++
++/**
++  This service indicates that it will no longer use the TPM2. Future use
++  requires another call to Tpm2RequestUseTpm.
++**/
++VOID
++EFIAPI
++Tpm2RelinquishUseTpm (
++  IN      EFI_EVENT  Event,
++  IN      VOID       *Context
++  )
++{
++  return;
++}
++
++/**
++  This service register TPM2 device.
++
++  @param Tpm2Device  TPM2 device
++
++  @retval EFI_SUCCESS          This TPM2 device is registered successfully.
++  @retval EFI_UNSUPPORTED      System does not support register this TPM2 device.
++  @retval EFI_ALREADY_STARTED  System already register this TPM2 device.
++**/
++EFI_STATUS
++EFIAPI
++FTpmRegisterTpm2DeviceLib (
++  VOID
++  )
++{
++  return EFI_UNSUPPORTED;
++}
++
++EFI_STATUS
++EFIAPI
++FTpmDeviceLibEntry (
++  IN EFI_HANDLE        ImageHandle,
++  IN EFI_SYSTEM_TABLE  *SystemTable
++  )
++{
++  return EFI_SUCCESS;
++}
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/FTpmDeviceLibNull/FTpmDeviceLibNull.inf b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/FTpmDeviceLibNull/FTpmDeviceLibNull.inf
+new file mode 100644
+index 00000000..6301863d
+--- /dev/null
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Library/FTpmDeviceLibNull/FTpmDeviceLibNull.inf
+@@ -0,0 +1,54 @@
++## @file
++#  Provides function interfaces to communicate with TPM 2.0 device
++#
++#  This library helps to use TPM 2.0 device in library function API
++#  based on TrEE protocol.
++#
++# Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
++# This program and the accompanying materials
++# are licensed and made available under the terms and conditions of the BSD License
++# which accompanies this distribution. The full text of the license may be found at
++# http://opensource.org/licenses/bsd-license.php
++# THE PROGRAM IS DISTRIBUTED UNDER THE BSD LICENSE ON AN "AS IS" BASIS,
++# WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED.
++#
++##
++
++[Defines]
++  INF_VERSION                    = 0x00010005
++  BASE_NAME                      = FTpmDeviceLib
++  FILE_GUID                      = 80C7E585-AD37-AC1B-E225-7C699D2F7B7B
++  MODULE_TYPE                    = DXE_DRIVER
++  VERSION_STRING                 = 1.0
++  LIBRARY_CLASS                  = FTpmDeviceLib|DXE_DRIVER DXE_RUNTIME_DRIVER DXE_SAL_DRIVER DXE_SMM_DRIVER UEFI_APPLICATION UEFI_DRIVER
++
++  CONSTRUCTOR                    = FTpmDeviceLibEntry
++
++[Sources]
++  FTpmDeviceLibNull.c
++
++[Packages]
++  MdePkg/MdePkg.dec
++  SecurityPkg/SecurityPkg.dec
++  Silicon/CIX/Sky1/CixPkg.dec
++  Platform/CIX/Sky1/Sky1.dec
++
++[LibraryClasses]
++  BaseLib
++  BaseMemoryLib
++  DebugLib
++  PcdLib
++  UefiBootServicesTableLib
++  UefiDriverEntryPoint
++
++[Protocols]
++
++
++[Guids]
++
++
++[Pcd]
++
++
++[Depex]
++  TRUE
+diff --git a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Config/Tcg2ConfigImpl.c b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Config/Tcg2ConfigImpl.c
+index 06afa2bb..11180d27 100644
+--- a/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Config/Tcg2ConfigImpl.c
++++ b/bootchain/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/Tcg2Config/Tcg2ConfigImpl.c
+@@ -2,7 +2,7 @@
+   HII Config Access protocol implementation of TCG2 configuration module.
+   NOTE: This module is only for reference only, each platform should have its own setup page.
+ 
+-Copyright 2024 Cix Technology Group Co., Ltd. All Rights Reserved.
++Copyright 2026 Cix Technology Group Co., Ltd. All Rights Reserved.
+ Copyright (c) 2015 - 2018, Intel Corporation. All rights reserved.<BR>
+ (C) Copyright 2018 Hewlett Packard Enterprise Development LP<BR>
+ SPDX-License-Identifier: BSD-2-Clause-Patent
+@@ -15,6 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
+ #include <Library/Tpm2DeviceLib.h>
+ #include <Library/IoLib.h>
+ #include <Library/Tpm2Fifo.h>
++#include <Library/DTpmDeviceLib.h>
+ 
+ #include <Guid/TpmInstance.h>
+ 
+@@ -77,7 +78,7 @@ GetPtpInterfaceWithSPI (
+   UINT32      locality      = 0;
+ 
+   // first check if locality is active FIFO.activeLocality == 1
+-  Status = Tpm2ActiveLocality ();
++  Status = DTpmActiveLocality ();
+   if (EFI_ERROR (Status)) {
+     DEBUG ((
+       DEBUG_ERROR,
+@@ -272,7 +273,7 @@ SetPtpInterfaceWithSPI (
+   }
+ 
+   // first check if locality is active FIFO.activeLocality == 1
+-  Status = Tpm2ActiveLocality ();
++  Status = DTpmActiveLocality ();
+   if (EFI_ERROR (Status)) {
+     DEBUG ((
+       DEBUG_ERROR,

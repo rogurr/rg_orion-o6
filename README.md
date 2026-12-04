@@ -17,13 +17,13 @@ To help keep that demonstration focused and reviewable, the boot stack is built 
 
 ## Folder Structure and Content
 
-The **Boot Stack** is assembled from one or more top-level **component** directories, each of which builds an independent deliverable.  A component may in turn be composed of **child modules**, where each module produces a discrete build artifact that the component then assembles into its final output.  Alongside the components, folders whose names begin with `.` provide **infrastructure** support (environment, workflows, editor settings, etc.), and a **common** directory holds shared tools, documentation, and source files that any component or module may reach into.
+The **Boot Stack** is assembled from one or more top-level **component** directories, each of which builds an independent deliverable.  A component may in turn be composed of **child modules**, where each module produces a discrete build artifact that the component then assembles into its final output. Alongside the components, folders whose names begin with `.` provide **infrastructure** support (environment, workflows, editor settings, etc.), and **tools** holds repository helper scripts.
 
 ```mermaid
 flowchart TD
     root["Repository Root<br/>(boot stack)"]
     root --> inf["Infrastructure"]
-    root --> cmn["Common"]
+    root --> tools["Tools"]
     root --> bc["Bootchain Component"]
     root --> os["OS Image Component"]
     root --> cmpn["Component (n)"]
@@ -38,13 +38,13 @@ flowchart TD
     class root rt
     class bc,os,cmpn stk
     class uefi,modn mod
-    class inf,cmn supt
+    class inf,tools supt
 ```
 
 | Directory | Purpose |
 | --- | --- |
 | .* | Infrastructure and tooling for the development environment, workflows, editor settings, etc.  These folders contain no code that is part of the final Boot Stack. |
-| common | Shared tools, documentation, and source packages used by components and modules. |
+| tools | Helper scripts for the development container and firmware toolchain. |
 | bootchain | Component that produces the SPI-NOR flash binary bootchain image. |
 | os_image | Component that produces the Windows OS image written to the NVMe drive. |
 

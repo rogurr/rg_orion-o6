@@ -16,9 +16,9 @@ WORKSPACE_DIR="/workspace"
 CONTAINER_TOOL_NAME="podman"
 IMAGE_VERSION_LABEL="odp.image-version"
 
-# Resolve the project root (two levels up from this script).
+# Resolve the project root (one level up from this script).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 DOCKERFILE_PATH="${PROJECT_ROOT}/.devcontainer/Dockerfile"
 
 # Detect if the image exists

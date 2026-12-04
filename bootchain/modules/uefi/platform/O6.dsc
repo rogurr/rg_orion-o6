@@ -263,7 +263,7 @@
   gCixTokenSpaceGuid.PcdIspCamera1Power|0x00
   gCixTokenSpaceGuid.PcdIspCamera2Power|0x00
   gCixTokenSpaceGuid.PcdIspCamera3Power|0x00
-  gCixTokenSpaceGuid.PcdNorFlashNvramAddr|0x00380000
+  gCixTokenSpaceGuid.PcdNorFlashNvramAddr|0x00388000
   gCixTokenSpaceGuid.PcdNorFlashNvramSize|0x28000
   gCixTokenSpaceGuid.PcdPcieRootPort0Enable|TRUE
   gCixTokenSpaceGuid.PcdPcieRootPort0PeResetPin|2
@@ -335,9 +335,9 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageVariableSize|0x28000
   gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageFtwWorkingSize|0x28000
   gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageFtwSpareSize|0x28000
-  gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageVariableBase64|0x00380000
-  gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageFtwWorkingBase64|(0x00380000 + 0x28000)
-  gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageFtwSpareBase64|(0x00380000 + 0x28000 + 0x28000)
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageVariableBase64|0x00388000
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageFtwWorkingBase64|(0x00388000 + 0x28000)
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFlashNvStorageFtwSpareBase64|(0x00388000 + 0x28000 + 0x28000)
   gEfiMdeModulePkgTokenSpaceGuid.PcdVideoHorizontalResolution|1920
   gEfiMdeModulePkgTokenSpaceGuid.PcdVideoVerticalResolution|1080
   gEfiMdeModulePkgTokenSpaceGuid.PcdSetupVideoHorizontalResolution|800
@@ -505,7 +505,10 @@
   Platform/Radxa/Drivers/AcpiPlatformDxe/AcpiPlatformDxe.inf
   Platform/Radxa/Drivers/Logo/LogoDxe.inf
   Platform/Radxa/Orion/O6/DeviceTree/DeviceTree.inf
-  Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/AcpiPlatfomTables.inf
+  Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/AcpiPlatfomTables.inf {
+    <BuildOptions>
+      *_*_*_ASLCC_FLAGS = -I$(PATH_BUILD_OUTPUT)
+  }
   Platform/Radxa/Orion/O6/Drivers/PlatformSmbios/PlatformSmbios.inf
   Platform/Radxa/Platforms/CIX/Sky1/Drivers/FirmwareConfigUpdateDxe/FirmwareConfigUpdateDxe.inf
   Platform/Radxa/Platforms/CIX/Sky1/Drivers/PlatformConfigDxe/PlatformConfigDxe.inf
@@ -565,6 +568,7 @@
   Silicon/CIX/Sky1/Drivers/UsbCHostDxe/UsbCHostDxe.inf
 
 [BuildOptions]
+  GCC:*_*_*_CC_FLAGS              = -std=gnu11
   GCC:*_*_*_CC_FLAGS              = -fno-common
   GCC:*_*_*_CC_FLAGS              = -DCOMPILE_BUILD_DATE=$(BUILD_DATE)
 !if $(TARGET) == RELEASE
@@ -587,7 +591,7 @@
   GCC:*_*_*_ASLPP_FLAGS           = -DDYNAMIC_ACPI_CPU_ENABLE
   GCC:*_*_*_ASLPP_FLAGS           = -DDYNAMIC_ACPI_CPU_ENABLE
   GCC:*_*_*_ASLPP_FLAGS           = -DLINUX_ACPI_CONFIG_OVERRIDE
-  GCC:*_*_*_ASLPP_FLAGS           = -I$(WORKSPACE)/../../common/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers
+  GCC:*_*_*_ASLPP_FLAGS           = -I$(WORKSPACE)/../../cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers
   GCC:*_*_*_CC_FLAGS              = -DSTMM_SUPPORT
   GCC:*_*_*_VFRPP_FLAGS           = -DFW_CONFIG_UPDATE_SUPPORT=1
 
