@@ -28,7 +28,6 @@ flowchart TD
     root --> os["OS Image Component"]
     root --> cmpn["Component (n)"]
     bc --> uefi["UEFI Module"]
-    bc --> tfa["TF-A Module"]
     bc --> modn["Module (n)"]
 
     classDef rt   fill:#1f2937,stroke:#111111,color:#ffffff
@@ -38,14 +37,14 @@ flowchart TD
 
     class root rt
     class bc,os,cmpn stk
-    class uefi,tfa,modn mod
+    class uefi,modn mod
     class inf,cmn supt
 ```
 
 | Directory | Purpose |
 | --- | --- |
 | .* | Infrastructure and tooling for the development environment, workflows, editor settings, etc.  These folders contain no code that is part of the final Boot Stack. |
-| common | Common tools, documentation, and code files provided by ODP that any component or child module may reach into. |
+| common | Shared tools, documentation, and source packages used by components and modules. |
 | bootchain | Component that produces the SPI-NOR flash binary bootchain image. |
 | os_image | Component that produces the Windows OS image written to the NVMe drive. |
 

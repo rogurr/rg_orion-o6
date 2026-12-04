@@ -20,7 +20,7 @@ This module is built as part of the bootchain `make all` target. It can also be
 built directly from the `bootchain/` directory:
 
 ```bash
-make -C modules/mem_config
+make mem_config
 ```
 
 ## Output
