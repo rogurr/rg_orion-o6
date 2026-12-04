@@ -38,6 +38,7 @@ make uefi
 | Platform DSC | `platform/O6.dsc` |
 | Variable Store | SPI flash |
 | Secure MM | StandaloneMM (via OP-TEE) |
+| TPM | Disabled, matching the CIX reference defaults |
 
 ### Rust Components
 

@@ -37,9 +37,9 @@ endif
 export ODP_PATH_OEM_PRIVATE_KEY    := $(ODP_PATH_PACKAGE_TOOL)/Keys/oem_privatekey.pem
 
 # Build targets are all PHONY and rely on the module's makefiles to determine if a build is necessary
-.PHONY: all clean distclean test stitch-all pre-built bootloader3 uefi mem_config secure-services
+.PHONY: all clean distclean test patch-submodules stitch-all pre-built bootloader3 uefi mem_config secure-services
 
-# Ordering is specific: Toolchain first, patch submodules, copy the pre-built binaries, build binaries, then final image stitch.
+# Prepare the toolchain and firmware inputs before stitching the final image.
 all:
 	$(ODP_PATH_BOOTCHAIN)/../tools/download-gnu-toolchain.sh
 	$(MAKE) pre-built
@@ -64,10 +64,8 @@ test: patch-submodules
 	$(MAKE) -C modules/uefi test
 	cd $(ODP_PATH_BOOTCHAIN)/tests/acpi && cargo test
 
-# Preserve required O6 thermal/TPM support and build compatibility fixes.
-# Verifies the submodules are at the expected commit before patching.
 patch-submodules:
-	$(CURDIR)/OVERRIDE/cix-edk2-platforms/patch-cix-edk2-platforms.sh
+	$(MAKE) -C modules/uefi patch-platform
 
 # Bootchain stitch and packaging targets
 stitch-all: pre-built bootloader3

@@ -33,13 +33,11 @@ PATINA_CARGO_FLAGS         :=
 endif
 
 # Build Targets
-.PHONY: all PatinaDxeCore_ru distclean test
+.PHONY: all patch-platform PatinaDxeCore_ru distclean test
 
-all: PatinaDxeCore_ru
+all: patch-platform PatinaDxeCore_ru
 
 	$(MAKE) -C edk2/BaseTools $(BASETOOLS_FLAGS)
-
-	$(CURDIR)/../../OVERRIDE/cix-edk2-platforms/patch-cix-edk2-platforms.sh
 
 	mkdir -p $(UEFI_OUT_DIR)
 	m4 -I $(ODP_PATH_BOOTCHAIN)/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/AcpiSocTables/tool/python3 \
@@ -64,6 +62,27 @@ all: PatinaDxeCore_ru
 
 	mkdir -p $(ODP_PATH_BINS_OUTPUT)
 	cp $(UEFI_OUT_DIR)/$(UEFI_BUILD_TARGET)_GCC5/FV/SKY1_BL33_UEFI.fd $(ODP_PATH_BINS_OUTPUT)/
+
+patch-platform:
+	@set -euo pipefail; \
+	repo_root="$(abspath $(ODP_PATH_BOOTCHAIN)/..)"; \
+	submodule_dir="$(ODP_PATH_BOOTCHAIN)/cix-edk2-platforms"; \
+	patch_file="$(CURDIR)/platform/cix-edk2-platforms.patch"; \
+	expected_commit=e5cb70f632756654672c66e0c2628d501feffa2c; \
+	actual_commit="$$(git -c safe.directory="$$submodule_dir" -C "$$submodule_dir" rev-parse HEAD)"; \
+	if [[ "$$actual_commit" != "$$expected_commit" ]]; then \
+		echo "error: $$submodule_dir is at commit $$actual_commit, expected commit $$expected_commit." >&2; \
+		exit 1; \
+	fi; \
+	if git -c safe.directory="$$repo_root" -C "$$repo_root" apply --check "$$patch_file" 2>/dev/null; then \
+		echo "Applying $$patch_file ..."; \
+		git -c safe.directory="$$repo_root" -C "$$repo_root" apply "$$patch_file"; \
+	elif git -c safe.directory="$$repo_root" -C "$$repo_root" apply --reverse --check "$$patch_file" 2>/dev/null; then \
+		echo "$$patch_file already applied."; \
+	else \
+		echo "error: $$patch_file does not apply cleanly, check for conflicts." >&2; \
+		exit 1; \
+	fi
 
 # Build targets for each rust module, will verify formatting and check for warnings as errors
 PatinaDxeCore_ru:
