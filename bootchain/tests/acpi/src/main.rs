@@ -251,13 +251,12 @@ mod tests {
     // -----------------------------------------------------------------------
 
     mod msft_mptf {
-        use super::{extract_device_block, extract_named_block, read_asl};
+        use super::{extract_device_block, extract_named_block};
         use std::sync::OnceLock;
 
-        /// Cached contents of MSFTThermal.asl.
+        /// Local UEFI thermal table source.
         fn read_thermal_source() -> &'static str {
-            static CACHE: OnceLock<String> = OnceLock::new();
-            CACHE.get_or_init(|| read_asl("MSFTThermal.asl"))
+            include_str!("../../../modules/uefi/platform/Drivers/AcpiPlatfomTables/MSFTThermal.asl")
         }
 
         // -- TMPT: Skin temperature sensor (MSFT000A) ----------------------
@@ -418,7 +417,7 @@ mod tests {
             fn zone_block() -> &'static str {
                 static CACHE: OnceLock<String> = OnceLock::new();
                 CACHE.get_or_init(|| {
-                    extract_named_block(read_thermal_source(), "THERMALZone", "TPOL")
+                    extract_named_block(read_thermal_source(), "ThermalZone", "TPOL")
                 })
             }
 
@@ -426,7 +425,7 @@ mod tests {
             fn thermal_zone_exists() {
                 let src = zone_block();
                 assert!(
-                    src.contains("THERMALZone(TPOL)") || src.contains("THERMALZone (TPOL)"),
+                    src.contains("ThermalZone(TPOL)") || src.contains("ThermalZone (TPOL)"),
                     "MSFTThermal.asl must define ThermalZone(TPOL)"
                 );
             }

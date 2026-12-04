@@ -507,7 +507,7 @@
   Platform/Radxa/Orion/O6/DeviceTree/DeviceTree.inf
   Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/AcpiPlatfomTables.inf {
     <BuildOptions>
-      *_*_*_ASLCC_FLAGS = -I$(PATH_BUILD_OUTPUT)
+      *_*_*_ASLCC_FLAGS = -I$(PATH_BUILD_OUTPUT) -I$(WORKSPACE)/platform/Drivers/AcpiPlatfomTables
   }
   Platform/Radxa/Orion/O6/Drivers/PlatformSmbios/PlatformSmbios.inf
   Platform/Radxa/Platforms/CIX/Sky1/Drivers/FirmwareConfigUpdateDxe/FirmwareConfigUpdateDxe.inf
