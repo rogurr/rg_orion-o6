@@ -2,6 +2,14 @@
 
 This directory builds the **bootchain**, a firmware image that can be written to the Orion O6's onboard SPI-NOR flash.  It contains firmware modules stitched together into a single binary that boots the platform and hands off to the operating system.
 
+| Path | Contents |
+| --- | --- |
+| `cix-edk2-platforms/` | CIX platform and silicon packages (submodule). |
+| `cix-edk2-non-osi/` | CIX binary packages, prebuilt firmware, and packaging tools (submodule). |
+| `modules/` | Module build definitions and ODP platform code. |
+| `spi_flash_config_all.json` | SPI flash layout. |
+| `tests/` | Bootchain and ACPI tests, plus the image validator used during packaging. |
+
 ## Environment Setup
 
 The makefiles do rely on environment support, so the fastest way to get set up is to replicate the GitHub workflows by using the repository's Linux container.
@@ -24,7 +32,7 @@ The makefiles do rely on environment support, so the fastest way to get set up i
 4) Build and start the development container, then mount this repository as its workspace.  The enter-container.sh script uses Podman to perform the steps on the first invocation. Subsequent invocations skip the build and re-enter the existing container directly.
 
    ``` bash
-   ./common/tools/enter-container.sh
+   ./tools/enter-container.sh
    ```
 
 5) Once in the container, run `make` from the `/workspace/bootchain` directory.  This builds the debug bootchain and writes all artifacts to `/workspace/bootchain/build/`, with the final firmware binary at `/workspace/bootchain/build/odp_orion_o6_debug_bootchain.bin`.

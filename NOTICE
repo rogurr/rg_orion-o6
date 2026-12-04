@@ -25,53 +25,62 @@ Third-Party Components
 
 This repository incorporates material from the projects listed below (each, a
 "Third-Party Component"). Each Third-Party Component is provided under its own
-license terms. The original license text and copyright notices are retained
-within each component's source tree (typically in a LICENSE, LICENSE.txt,
-License.txt, license.rst, or per-file SPDX-License-Identifier header). The
-summary below is informational; the in-tree license files are authoritative.
+license terms. Consult the license files, copyright notices, and per-file
+SPDX-License-Identifier headers supplied with each component, where available.
+The summary below is informational; applicable license terms and vendor
+permissions govern redistribution.
 
-Most Third-Party Components are incorporated as Git submodules; refer to the
-.gitmodules file at the root of this repository for upstream URLs and pinned
-revisions.
+CIX has authorized this project's redistribution of the CIX-supplied firmware
+and packaging tools used here. That authorization does not replace applicable
+third-party license obligations. The removed local source snapshots do not
+establish the matching source revisions of the current vendor firmware.
+
+Git submodules track specific upstream commits selected for this project.
+The .gitmodules file records their paths and upstream URLs; Git gitlinks in
+each parent-repository commit pin their exact revisions. Updating those
+gitlinks records a dependency release update, and checking out a project
+revision with its submodules restores the selected dependency revisions.
 
 --------------------------------------------------------------------------------
 1. TianoCore EDK II
-   Path:    mod/uefi/edk2
-   Upstream: https://github.com/tianocore/edk2 (vendor fork: cixtech/edk2)
+   Path:    bootchain/modules/uefi/edk2
+   Upstream: https://github.com/tianocore/edk2
+            (vendor fork: cixtech/cix_opensource__release__edk2)
    License: BSD-2-Clause-Patent (predominant), with additional permissive
             licenses applying to specific subdirectories (see
-            mod/uefi/edk2/License.txt, License-History.txt, and per-package
+            bootchain/modules/uefi/edk2/License.txt, License-History.txt, and per-package
             License.txt files; e.g., OvmfPkg/License.txt).
    Includes bundled third-party code such as OpenSSL, BoringSSL, Brotli,
    cmocka, and others, each under its respective license; see
-   mod/uefi/edk2/CryptoPkg/Library/OpensslLib/openssl/LICENSE and adjacent
+   bootchain/modules/uefi/edk2/CryptoPkg/Library/OpensslLib/openssl/LICENSE and adjacent
    files for details.
 
 --------------------------------------------------------------------------------
 2. TianoCore EDK II Platforms
-   Path:    common/edk2-platforms-cix-odp
+   Path:    bootchain/cix-edk2-platforms
    Upstream: https://github.com/tianocore/edk2-platforms
-   License: BSD-2-Clause-Patent (see common/edk2-platforms-cix-odp/License.txt
+            (vendor fork: cixtech/cix_opensource__release__edk2-platforms)
+   License: BSD-2-Clause-Patent (see bootchain/cix-edk2-platforms/License.txt
             and License-History.txt). Some third-party components included
             therein are under their own terms; see per-package license files.
 
 --------------------------------------------------------------------------------
 3. TianoCore EDK II Non-OSI
-   Path:    common/edk2-non-osi-cix-odp
+   Path:    bootchain/cix-edk2-non-osi
    Upstream: https://github.com/tianocore/edk2-non-osi
-   License: Mixed. Predominantly BSD-2-Clause-Patent for source code, with
-            silicon- and platform-vendor binary components distributed under
-            their own proprietary or restricted licenses. See the License.txt
-            files within each Silicon/<vendor>/, Drivers/<vendor>/, and
-            Platform/<vendor>/ subdirectory.
+            (vendor fork: cixtech/cix_opensource__release__edk2-non-osi)
+   License: Varies by component; this repository has no top-level license.
+            Consult module-level license files where supplied. For CIX-supplied
+            firmware and packaging tools, see the authorization noted above.
 
 --------------------------------------------------------------------------------
 4. Arm Trusted Firmware-A (TF-A)
-   Path:    mod/tf-a/arm-trusted-firmware-cix-odp
+   Binary:  BL31 in bootchain/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool/
+            Firmwares/bootloader2.img
    Upstream: https://www.trustedfirmware.org/projects/tf-a/
-            (vendor fork: cixtech/cix_opensource__arm-trusted-firmware)
-   License: BSD-3-Clause (see mod/tf-a/arm-trusted-firmware-cix-odp/license.rst
-            and docs/license.rst). The project additionally incorporates:
+   License: BSD-3-Clause (see the upstream license.rst and docs/license.rst).
+            The following attribution from the former source snapshot is
+            retained; it is not a manifest of the current vendor binary:
               - libc code derived from FreeBSD and SCC      (BSD-2/3-Clause)
               - libfdt                                       (BSD-2-Clause,
                                                               dual GPL-2.0+)
@@ -80,32 +89,51 @@ revisions.
               - STMicroelectronics platform code             (BSD-3-Clause,
                                                               dual GPL-2.0+)
               - Linux-derived source files                   (MIT, dual GPL-2.0)
-            Original license text is preserved in the affected source files
-            and in mod/tf-a/arm-trusted-firmware-cix-odp/licenses/.
+            Refer to upstream source files and licenses/ for original terms.
 
 --------------------------------------------------------------------------------
 5. OP-TEE OS
-   Path:    mod/tee/op-tee-cix-odp
+   Binary:  BL32 in bootchain/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool/
+            Firmwares/bootloader2.img
    Upstream: https://github.com/OP-TEE/optee_os
-   License: BSD-2-Clause (see mod/tee/op-tee-cix-odp/LICENSE). Individual
+   License: BSD-2-Clause (see the upstream LICENSE). Individual
             files may carry their own copyright/license terms as indicated in
             their headers.
 
 --------------------------------------------------------------------------------
 6. Mbed TLS
-   Path:    mod/tee/op-tee-cix-odp/lib/libmbedtls/mbedtls
+   Attribution retained from the former OP-TEE source snapshot.
    Upstream: https://github.com/Mbed-TLS/mbedtls
-   License: Apache-2.0 (see
-            mod/tee/op-tee-cix-odp/lib/libmbedtls/mbedtls/LICENSE).
+   License: Apache-2.0 (see the upstream LICENSE).
 
 --------------------------------------------------------------------------------
 7. CIX Package Tool
-   Path:    postbuild/bootchain/cix_package-tool
-   Upstream: https://github.com/cixtech/cix_package-tool
-   License: See the upstream repository for license terms.
+   Path:    bootchain/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool
+   Upstream: https://github.com/cixtech/cix_opensource__release__edk2-non-osi
+   Redistribution: Authorized by CIX as noted above; applicable third-party
+            license obligations remain in effect.
+
+--------------------------------------------------------------------------------
+8. Patina and Rust Dependencies
+   Used by: bootchain/modules/uefi/platform/Drivers/PatinaDxeCore_ru
+   Upstream: https://github.com/OpenDevicePartnership/patina
+   License: Patina crates used here declare Apache-2.0, except patina_lzma_rs,
+            which declares MIT.
+   Includes log and heapless (each MIT OR Apache-2.0), and transitive Rust
+   dependencies under their respective licenses. Consult each resolved crate's
+   Cargo.toml, license files, and notices for its terms and attributions.
+   The local O6 integration code is MIT-licensed.
+
+--------------------------------------------------------------------------------
+9. ODP Secure Services
+   Path:    bootchain/modules/secure-services/odp-secure-services
+   Upstream: https://github.com/OpenDevicePartnership/odp-secure-services
+   License: MIT (see the submodule's LICENSE). Dependencies and included
+            third-party material are subject to their respective licenses.
 
 ================================================================================
 
 For attribution of additional third-party material that may be present within
-the components above, refer to the LICENSE, NOTICE, and per-file
-SPDX-License-Identifier headers contained in each component's source tree.
+the components above, consult the license files, notices, package metadata,
+and per-file SPDX-License-Identifier headers supplied with that material,
+where available.
