@@ -23,7 +23,7 @@ This module is built as part of the bootchain `make all` target. It can
 also be built directly from the `bootchain/` directory:
 
 ```bash
-make -C modules/uefi
+make uefi
 ```
 
 ### Key Build Parameters

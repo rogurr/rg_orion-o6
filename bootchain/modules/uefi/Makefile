@@ -15,6 +15,13 @@ SHELL                      := /bin/bash
 export WORKSPACE           := $(CURDIR)
 export PACKAGES_PATH       := $(CURDIR)/edk2:$(CURDIR)/platform:$(ODP_PATH_COMMON)/cix-edk2-platforms:$(ODP_PATH_COMMON)/cix-edk2-non-osi:$(RUST_OUT_DIR)
 export GCC5_AARCH64_PREFIX := $(ODP_PATH_GCC5_PREFIX)
+export PYTHON_COMMAND      := python3
+
+# The legacy BaseTools parsers require pre-C23 function declaration semantics.
+BASETOOLS_FLAGS := BUILD_CC="$(CC) -std=gnu11"
+ifeq ($(shell uname -m),aarch64)
+BASETOOLS_FLAGS += BUILD_LFLAGS=-no-pie EXTRA_LDFLAGS=-no-pie
+endif
 
 # Select matching EDK II and Cargo build profiles.
 ifeq ($(ODP_BUILD_TARGET),release)
@@ -30,17 +37,13 @@ endif
 
 all: PatinaDxeCore_ru
 
-	$(MAKE) -C edk2/BaseTools
+	$(MAKE) -C edk2/BaseTools $(BASETOOLS_FLAGS)
 
-	# TODO: Set MSFTThermal.asl feature flags enabled.
-	#       This needs to be merged into the platform build process instead of a patch.
-	@sed -i \
-		-e 's/^\(#define MPTF_THERMAL_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_BATTERY_AND_PSU_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_POWERLIMIT_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_CUSTOMIZE_IO_SIGNALSS_ENABLE\) .*/\1 1/' \
-		-e 's/^\(#define MPTF_POWER_TRACKER\) .*/\1 1/' \
-		$(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl
+	$(CURDIR)/../../OVERRIDE/cix-edk2-platforms/patch-cix-edk2-platforms.sh
+
+	mkdir -p $(UEFI_OUT_DIR)
+	m4 -I $(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/AcpiSocTables/tool/python3 \
+		$(ODP_PATH_O6)/Drivers/AcpiPlatfomTables/RadxaO6Iomux.asl > $(UEFI_OUT_DIR)/Iomux.asl
 
 	. edk2/edksetup.sh --reconfig && \
 	build \
@@ -71,11 +74,10 @@ PatinaDxeCore_ru:
 # Specific clean to remove remnants from tools that don't have a way to put remnants in the Build directory
 distclean:
 	$(MAKE) -C edk2/BaseTools clean
-	git -C $(ODP_PATH_COMMON)/cix-edk2-platforms checkout -- Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/MSFTThermal.asl 2>/dev/null || true
 
 # Run unit tests on the host
 test:
 	cd platform/Drivers/PatinaDxeCore_ru && cargo test \
-		--target x86_64-unknown-linux-gnu \
+		--target $$(rustc -vV | sed -n 's/^host: //p') \
 		-Z build-std=std,core,alloc,compiler_builtins,test \
 		-Z build-std-features=compiler-builtins-mem
