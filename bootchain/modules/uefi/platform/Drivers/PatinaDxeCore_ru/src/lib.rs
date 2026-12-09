@@ -10,7 +10,7 @@
 // UartPl011 base is usize because the `UartPl011` implementation expects a usize address.
 
 /// UART base address values defined in bootchain/cix-edk2-platforms/Silicon/CIX/Sky1/Include/MemoryMap.h
-pub const UART_BASE: usize = 0x040D_0000; // (FCH_BASE + FCH_UART2_SMN_OFFSET)
+pub const UART_BASE: usize = 0x040E_0000; // UART3_BASE, debug port
 
 /// GIC Distributor base address.
 pub const GICD_BASE: u64 = 0x0e01_0000;
