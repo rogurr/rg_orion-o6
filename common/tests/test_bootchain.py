@@ -9,7 +9,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-helpers = runpy.run_path(str(ROOT / "bootchain/tests/validate-bootchain.py"))
+helpers = runpy.run_path(str(ROOT / "common/tests/validate-bootchain.py"))
 validate = helpers["validate"]
 pad_image = helpers["pad_image"]
 
@@ -19,7 +19,7 @@ class FlashLayoutTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.output = Path(self.temp.name)
-        self.layout = json.loads((ROOT / "bootchain/spi_flash_config_all.json").read_text())
+        self.layout = json.loads((ROOT / "common/spi_flash_config_all.json").read_text())
         self.layout_path = self.output / "layout.json"
         for image in self.layout["image_header_groups"]:
             (self.output / image["file"]).write_bytes(b"\xff" * 64)

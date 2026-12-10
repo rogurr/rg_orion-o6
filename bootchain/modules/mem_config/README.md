@@ -11,7 +11,7 @@ parameters consumed during early boot initialization.
 The configuration source files are located at:
 
 ```text
-bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/
+common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/
 ```
 
 ## Build

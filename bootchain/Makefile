@@ -17,8 +17,9 @@ export ODP_PATH_BUILD_OUTPUT       ?= $(CURDIR)/build
 export ODP_PATH_TARGET_OUTPUT      := $(ODP_PATH_BUILD_OUTPUT)/$(ODP_BUILD_TARGET)
 export ODP_PATH_BINS_OUTPUT        := $(ODP_PATH_TARGET_OUTPUT)/bootchain
 export ODP_PATH_BOOTCHAIN          := $(CURDIR)
-export ODP_PATH_PACKAGE_TOOL       := $(ODP_PATH_BOOTCHAIN)/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool
-export ODP_PATH_O6                 := $(ODP_PATH_BOOTCHAIN)/cix-edk2-platforms/Platform/Radxa/Orion/O6
+export ODP_PATH_COMMON             := $(CURDIR)/../common
+export ODP_PATH_PACKAGE_TOOL       := $(ODP_PATH_COMMON)/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool
+export ODP_PATH_O6                 := $(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/Radxa/Orion/O6
 export ODP_PATH_DOWNLOADS          := $(CURDIR)/downloads
 export ODP_PATH_GCC5_PREFIX        := $(ODP_PATH_DOWNLOADS)/gnu-toolchain/bin/aarch64-none-elf-
 
@@ -41,7 +42,7 @@ export ODP_PATH_OEM_PRIVATE_KEY    := $(ODP_PATH_PACKAGE_TOOL)/Keys/oem_privatek
 
 # Prepare the toolchain and firmware inputs before stitching the final image.
 all:
-	$(ODP_PATH_BOOTCHAIN)/../tools/download-gnu-toolchain.sh
+	$(ODP_PATH_COMMON)/tools/download-gnu-toolchain.sh
 	$(MAKE) pre-built
 	$(MAKE) uefi mem_config
 	$(MAKE) stitch-all
@@ -60,23 +61,23 @@ distclean: clean
 
 # A call into each module's test target
 test: patch-submodules
-	python3 -m unittest discover -s $(ODP_PATH_BOOTCHAIN)/tests -p 'test_*.py'
+	python3 -m unittest discover -s $(ODP_PATH_COMMON)/tests -p 'test_*.py'
 	$(MAKE) -C modules/uefi test
-	cd $(ODP_PATH_BOOTCHAIN)/tests/acpi && cargo test
+	cd $(ODP_PATH_COMMON)/tests/acpi && cargo test
 
 patch-submodules:
 	$(MAKE) -C modules/uefi patch-platform
 
 # Bootchain stitch and packaging targets
 stitch-all: pre-built bootloader3
-	python3 $(ODP_PATH_BOOTCHAIN)/tests/validate-bootchain.py \
-		$(ODP_PATH_BOOTCHAIN)/spi_flash_config_all.json $(ODP_PATH_BINS_OUTPUT)
+	python3 $(ODP_PATH_COMMON)/tests/validate-bootchain.py \
+		$(ODP_PATH_COMMON)/spi_flash_config_all.json $(ODP_PATH_BINS_OUTPUT)
 	cd $(ODP_PATH_BINS_OUTPUT) && \
 	$(ODP_PATH_PACKAGE_BINS)/cix_package_tool \
-		-c $(ODP_PATH_BOOTCHAIN)/spi_flash_config_all.json \
+		-c $(ODP_PATH_COMMON)/spi_flash_config_all.json \
 		-o $(ODP_PATH_BINS_OUTPUT)/odp_orion_o6_bootchain.bin
-	python3 $(ODP_PATH_BOOTCHAIN)/tests/validate-bootchain.py \
-		$(ODP_PATH_BOOTCHAIN)/spi_flash_config_all.json $(ODP_PATH_BINS_OUTPUT) \
+	python3 $(ODP_PATH_COMMON)/tests/validate-bootchain.py \
+		$(ODP_PATH_COMMON)/spi_flash_config_all.json $(ODP_PATH_BINS_OUTPUT) \
 		--image $(ODP_PATH_BINS_OUTPUT)/odp_orion_o6_bootchain.bin
 	cp -f $(ODP_PATH_BINS_OUTPUT)/odp_orion_o6_bootchain.bin \
 		$(ODP_PATH_BUILD_OUTPUT)/odp_orion_o6_$(ODP_BUILD_TARGET)_bootchain.bin
