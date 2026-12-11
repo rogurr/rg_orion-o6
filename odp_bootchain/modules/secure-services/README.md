@@ -4,7 +4,7 @@ This directory retains the ODP EC secure-partition sources and their build hook.
 They are not part of the default bootchain build: CIX's supplied
 `bootloader2.img` does not incorporate these locally built services.
 
-From the [bootchain directory](../../), build explicitly with:
+From the [ODP bootchain directory](../../), build explicitly with:
 
 ```bash
 make secure-services

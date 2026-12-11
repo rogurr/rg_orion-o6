@@ -256,7 +256,7 @@ mod tests {
 
         /// Local UEFI thermal table source.
         fn read_thermal_source() -> &'static str {
-            include_str!("../../../../bootchain/modules/uefi/platform/Drivers/AcpiPlatfomTables/MSFTThermal.asl")
+            include_str!("../../../../odp_bootchain/modules/uefi/platform/Drivers/AcpiPlatfomTables/MSFTThermal.asl")
         }
 
         // -- TMPT: Skin temperature sensor (MSFT000A) ----------------------

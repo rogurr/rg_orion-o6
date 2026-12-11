@@ -11,16 +11,17 @@ CIX Sky1 SoC.
 
 | Directory | Description |
 | --- | --- |
-| `edk2/` | TianoCore EDK II core (submodule) |
 | `platform/` | Platform-specific DSC, FDF, drivers, and Rust modules |
 
-Additional platform packages are referenced from the bootchain directory
-(`common/cix-edk2-platforms` and `common/cix-edk2-non-osi`).
+The TianoCore EDK II core and BaseTools are shared in
+[`../../../common/edk2/`](../../../common/edk2/). Additional platform packages
+are shared in `common/cix-edk2-platforms` and `common/cix-edk2-non-osi`,
+relative to the repository root.
 
 ## Build
 
-This module is built as part of the bootchain `make all` target. It can
-also be built directly from the `bootchain/` directory:
+This module is built as part of the ODP bootchain `make all` target. It can
+also be built directly from the `odp_bootchain/` directory:
 
 ```bash
 make uefi

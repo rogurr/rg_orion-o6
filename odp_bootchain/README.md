@@ -1,6 +1,8 @@
-# ODP Platform — Bootchain
+# ODP Platform — ODP Bootchain
 
 This directory builds the **bootchain**, a firmware image that can be written to the Orion O6's onboard SPI-NOR flash.  It contains firmware modules stitched together into a single binary that boots the platform and hands off to the operating system.
+
+`odp_bootchain` is an independently built component. It consumes the shared CIX source packages in [`../common/`](../common/), including the EDK II core in [`../common/edk2/`](../common/edk2/), and does not depend on the future `patina_bootchain` component.
 
 ## Environment Setup
 
@@ -27,10 +29,10 @@ The makefiles do rely on environment support, so the fastest way to get set up i
    ./common/tools/enter-container.sh
    ```
 
-5) Once in the container, run `make` from the `/workspace/bootchain` directory.  This builds the debug bootchain and writes all artifacts to `/workspace/bootchain/build/`, with the final firmware binary at `/workspace/bootchain/build/odp_orion_o6_debug_bootchain.bin`.
+5) Once in the container, run `make` from the `/workspace/odp_bootchain` directory.  This builds the debug bootchain and writes all artifacts to `/workspace/odp_bootchain/build/`, with the final firmware binary at `/workspace/odp_bootchain/build/odp_orion_o6_debug_bootchain.bin`.
 
    ``` bash
-   cd /workspace/bootchain
+   cd /workspace/odp_bootchain
    make
    ```
 
@@ -52,7 +54,7 @@ Running `make` (or `make all`) in this directory creates an output `build/` dire
 | --- | --- |
 | `make all` | Default target.  Downloads platform build tools, copies pre-built binaries, builds all firmware binaries, then stitches the final bootchain image. |
 | `make clean` | Removes the `build/` directory and all build artifacts. |
-| `make distclean` | Performs a `clean` and additionally removes downloaded build tools. |
+| `make distclean` | Performs a `clean` and additionally removes downloaded build tools and cleans the shared EDK II BaseTools in `../common/edk2/`. |
 | `make test` | Runs unit tests for modules that support them. |
 
 The infrastructure supports two compilation targets for source-built UEFI and Patina, debug (default) and release. Vendor early-boot firmware is identical in both profiles.
@@ -95,14 +97,14 @@ The link above provides full instructions for setting up this scenario.  It refe
 2. Select `Connect to WSL`, then navigate to and open the directory containing this repo.
 3. Click the `Open a Remote Window` button a second time.
 4. Select `Reopen in Container` to reload the project inside the container.
-5. Open a terminal in VS Code, `cd bootchain`, and type `make`.
+5. Open a terminal in VS Code, `cd odp_bootchain`, and type `make`.
 
 ### VS Code in Linux
 
 1. Launch VS Code and open this repository's folder as the project.
 2. Click the `Open a Remote Window` button in the bottom-left corner.
 3. Select `Reopen in Container` to reload the project inside the container.
-4. Open a terminal in VS Code, `cd bootchain`, and type `make`.
+4. Open a terminal in VS Code, `cd odp_bootchain`, and type `make`.
 
 ## Platform Hardware Details
 

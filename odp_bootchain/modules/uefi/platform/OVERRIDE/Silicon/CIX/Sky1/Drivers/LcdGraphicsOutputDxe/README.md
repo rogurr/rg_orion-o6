@@ -93,7 +93,7 @@ not use the checksum). Verify with:
 
 ```bash
 cmp -l common/cix-edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi \
-      bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi
+      odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi
 ```
 
 which reports exactly four differing bytes at `14629` to `14632` (1-based, offsets `0x3924` to `0x3927`).

@@ -17,7 +17,7 @@ common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/
 ## Build
 
 This module is built as part of the bootchain `make all` target. It can also be
-built directly from the `bootchain/` directory:
+built directly from the `odp_bootchain/` directory:
 
 ```bash
 make mem_config
