@@ -89,6 +89,5 @@ revisions.
 ================================================================================
 
 For attribution of additional third-party material that may be present within
-the components above, consult the license files, notices, package metadata,
-and per-file SPDX-License-Identifier headers supplied with that material,
-where available.
+the components above, refer to the LICENSE, NOTICE, and per-file
+SPDX-License-Identifier headers contained in each component's source tree.
