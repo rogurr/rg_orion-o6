@@ -69,52 +69,14 @@ revision with its submodules restores the selected dependency revisions.
    Path:    bootchain/cix-edk2-non-osi
    Upstream: https://github.com/tianocore/edk2-non-osi
             (vendor fork: cixtech/cix_opensource__release__edk2-non-osi)
-   License: Varies by component; this repository has no top-level license.
-            Consult module-level license files where supplied. For CIX-supplied
-            firmware and packaging tools, see the authorization noted above.
+   License: Mixed. Predominantly BSD-2-Clause-Patent for source code, with
+            silicon- and platform-vendor binary components distributed under
+            their own proprietary or restricted licenses. See the License.txt
+            files within each Silicon/<vendor>/, Drivers/<vendor>/, and
+            Platform/<vendor>/ subdirectory.
 
 --------------------------------------------------------------------------------
-4. Arm Trusted Firmware-A (TF-A)
-   Binary:  BL31 in bootchain/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool/
-            Firmwares/bootloader2.img
-   Upstream: https://www.trustedfirmware.org/projects/tf-a/
-   License: BSD-3-Clause (see the upstream license.rst and docs/license.rst).
-            The following attribution from the former source snapshot is
-            retained; it is not a manifest of the current vendor binary:
-              - libc code derived from FreeBSD and SCC      (BSD-2/3-Clause)
-              - libfdt                                       (BSD-2-Clause,
-                                                              dual GPL-2.0+)
-              - LLVM compiler-rt                             (NCSA, dual MIT)
-              - zlib                                         (Zlib)
-              - STMicroelectronics platform code             (BSD-3-Clause,
-                                                              dual GPL-2.0+)
-              - Linux-derived source files                   (MIT, dual GPL-2.0)
-            Refer to upstream source files and licenses/ for original terms.
-
---------------------------------------------------------------------------------
-5. OP-TEE OS
-   Binary:  BL32 in bootchain/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool/
-            Firmwares/bootloader2.img
-   Upstream: https://github.com/OP-TEE/optee_os
-   License: BSD-2-Clause (see the upstream LICENSE). Individual
-            files may carry their own copyright/license terms as indicated in
-            their headers.
-
---------------------------------------------------------------------------------
-6. Mbed TLS
-   Attribution retained from the former OP-TEE source snapshot.
-   Upstream: https://github.com/Mbed-TLS/mbedtls
-   License: Apache-2.0 (see the upstream LICENSE).
-
---------------------------------------------------------------------------------
-7. CIX Package Tool
-   Path:    bootchain/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool
-   Upstream: https://github.com/cixtech/cix_opensource__release__edk2-non-osi
-   Redistribution: Authorized by CIX as noted above; applicable third-party
-            license obligations remain in effect.
-
---------------------------------------------------------------------------------
-8. Patina and Rust Dependencies
+4. Patina and Rust Dependencies
    Used by: bootchain/modules/uefi/platform/Drivers/PatinaDxeCore_ru
    Upstream: https://github.com/OpenDevicePartnership/patina
    License: Patina crates used here declare Apache-2.0, except patina_lzma_rs,
@@ -125,7 +87,7 @@ revision with its submodules restores the selected dependency revisions.
    The local O6 integration code is MIT-licensed.
 
 --------------------------------------------------------------------------------
-9. ODP Secure Services
+5. ODP Secure Services
    Path:    bootchain/modules/secure-services/odp-secure-services
    Upstream: https://github.com/OpenDevicePartnership/odp-secure-services
    License: MIT (see the submodule's LICENSE). Dependencies and included

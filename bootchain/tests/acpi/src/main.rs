@@ -58,7 +58,7 @@ mod tests {
             "bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables";
 
         // Cargo sets CARGO_MANIFEST_DIR to the directory containing this crate's Cargo.toml
-        // (bootchain/tests/acpi). Derive paths from this instead of the process current working directory.
+        // (common/tests/acpi). Derive paths from this instead of the process current working directory.
         let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
         let mut candidates: Vec<PathBuf> = Vec::new();
@@ -256,7 +256,7 @@ mod tests {
 
         /// Local UEFI thermal table source.
         fn read_thermal_source() -> &'static str {
-            include_str!("../../../modules/uefi/platform/Drivers/AcpiPlatfomTables/MSFTThermal.asl")
+            include_str!("../../../../bootchain/modules/uefi/platform/Drivers/AcpiPlatfomTables/MSFTThermal.asl")
         }
 
         // -- TMPT: Skin temperature sensor (MSFT000A) ----------------------

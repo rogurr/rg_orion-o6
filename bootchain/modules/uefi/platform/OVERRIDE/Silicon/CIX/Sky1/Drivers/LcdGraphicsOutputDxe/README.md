@@ -13,7 +13,7 @@ initialization due to the driver attempting to use a pointer to page 0.
 
 | Item | Value |
 | --- | --- |
-| Repository | `cix_opensource__release__edk2-non-osi` (`bootchain/cix-edk2-non-osi`) |
+| Repository | `cix_opensource__release__edk2-non-osi` (`common/cix-edk2-non-osi`) |
 | Path | `Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi` |
 | Release | `e725a1d` CIX P1 2026Q3 RC2.3 RELEASE |
 
@@ -92,7 +92,7 @@ Nothing else in the file changes, the PE headers, relocations and checksum field
 not use the checksum). Verify with:
 
 ```bash
-cmp -l bootchain/cix-edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi \
+cmp -l common/cix-edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi \
       bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi
 ```
 

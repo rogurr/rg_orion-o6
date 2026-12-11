@@ -38,7 +38,7 @@ flowchart TD
     class root rt
     class bc,os,cmpn stk
     class uefi,modn mod
-    class inf,tools supt
+    class inf,cmn supt
 ```
 
 | Directory | Purpose |

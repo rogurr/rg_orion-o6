@@ -2,10 +2,10 @@
 #
 # cix-edk2-platforms base: e5cb70f632756654672c66e0c2628d501feffa2c
 
-diff --git a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+diff --git a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
 index 2be5b515..39ce4920 100644
---- a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
-+++ b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+--- a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
++++ b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
 @@ -53,7 +53,7 @@ MemConfigBinOutprint (
    fclose(pFile);
  }
@@ -31,10 +31,10 @@ index 2be5b515..39ce4920 100644
 +
 +  return 0;
  }
-diff --git a/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h b/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+diff --git a/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h b/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
 index eb2f388c..78959e80 100644
---- a/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
-+++ b/bootchain/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+--- a/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
++++ b/common/cix-edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
 @@ -1,5 +1,5 @@
  #ifndef _RADXA_SETUP_VAR_H_
 -#define _RXDXA_SETUP_VAR_H_
@@ -49,10 +49,10 @@ index eb2f388c..78959e80 100644
 -#endif
 \ No newline at end of file
 +#endif
-diff --git a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
+diff --git a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
 index 9b9c3679..5074c791 100644
---- a/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
-+++ b/bootchain/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
+--- a/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
++++ b/common/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables/Ssdt.asl
 @@ -27,5 +27,6 @@ DefinitionBlock("SsdtTable.aml", "SSDT", 2, "RADXA", "ORIONO6", 1) {
      include("HardwareMonitor.asl")
      include("Wireless.asl")

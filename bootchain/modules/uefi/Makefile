@@ -40,7 +40,7 @@ all: patch-platform PatinaDxeCore_ru
 	$(MAKE) -C edk2/BaseTools $(BASETOOLS_FLAGS)
 
 	mkdir -p $(UEFI_OUT_DIR)
-	m4 -I $(ODP_PATH_BOOTCHAIN)/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/AcpiSocTables/tool/python3 \
+	m4 -I $(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/CIX/Sky1/Drivers/AcpiSocTables/tool/python3 \
 		$(ODP_PATH_O6)/Drivers/AcpiPlatfomTables/RadxaO6Iomux.asl > $(UEFI_OUT_DIR)/Iomux.asl
 
 	. edk2/edksetup.sh --reconfig && \
@@ -66,7 +66,7 @@ all: patch-platform PatinaDxeCore_ru
 patch-platform:
 	@set -euo pipefail; \
 	repo_root="$(abspath $(ODP_PATH_BOOTCHAIN)/..)"; \
-	submodule_dir="$(ODP_PATH_BOOTCHAIN)/cix-edk2-platforms"; \
+	submodule_dir="$(ODP_PATH_COMMON)/cix-edk2-platforms"; \
 	patch_file="$(CURDIR)/platform/cix-edk2-platforms.patch"; \
 	expected_commit=e5cb70f632756654672c66e0c2628d501feffa2c; \
 	actual_commit="$$(git -c safe.directory="$$submodule_dir" -C "$$submodule_dir" rev-parse HEAD)"; \
