@@ -38,9 +38,9 @@ The CIX script builds a RELEASE image, so EDK II `DEBUG()` output is compiled ou
 | `patch_submodules.sh` | Applies all changes to the submodules with no command-line parameters.  Safe to repeat, and refuses to run if a submodule is not at the commit the changes were written for. |
 | `setup_workspace.sh` | Creates `workspace/`, the layout `build_and_package.sh` expects, and builds EDK II BaseTools. |
 | `patina_core/` | Rust crate that builds the Patina DXE core: `src/main.rs` is the entire platform-specific code. |
-| `patches/cix-edk2-platforms.patch` | Text edits to existing CIX files. |
-| `files/cix-edk2-platforms/` | Files copied over the CIX submodule at the same relative path. |
-| `files/cix-edk2-non-osi/` | Updated LCD driver binary copied over the CIX submodule at the same relative path. |
+| `override/cix-edk2-platforms.patch` | Text edits to existing CIX files. |
+| `override/cix-edk2-platforms/` | Files copied over the CIX submodule at the same relative path. |
+| `override/cix-edk2-non-osi/` | Updated LCD driver binary copied over the CIX submodule at the same relative path. |
 | `workspace/` | Generated, git ignored.  Holds the CIX build output. |
 
 ## What Changes and Why
@@ -72,7 +72,7 @@ This is a stop-gap until each driver's real dependency expression can be trusted
 
 ### 4. Memory map as HOBs (`ArmPlatformLibMem.c`)
 
-Patina builds its page tables from the HOB list and needs a cache attribute for every region, which only the version 2 resource descriptor HOB carries.  The EDK II core ignores that HOB type.  [`ArmPlatformLibMem.c`](./files/cix-edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c) replaces the CIX file and publishes a v2 HOB for each region of the CIX virtual memory map:
+Patina builds its page tables from the HOB list and needs a cache attribute for every region, which only the version 2 resource descriptor HOB carries.  The EDK II core ignores that HOB type.  [`ArmPlatformLibMem.c`](./override/cix-edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c) replaces the CIX file and publishes a v2 HOB for each region of the CIX virtual memory map:
 
 | Region | Type | Cache attribute |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ The driver declares the flash as MMIO with `AddMemorySpace`.  The HOBs above alr
 
 ### 6. Display driver binary (`LcdGraphicsOutputDxe.efi`)
 
-The CIX binary-only `LcdGraphicsOutputDxe.efi` calls `LocateProtocol` with the constant `0x10` as the output pointer, which writes to address `0x10`.  Page 0 is mapped in the EDK II core so it goes unnoticed, Patina unmaps it and takes a data abort.  The [updated binary](./files/cix-edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi) changes one instruction at file offset `0x3924` (`mov x2, #0x10` to `add x2, sp, #0xb8`, bytes `020280d2` to `e2e30291`) so the unused result goes to a stack slot.  `patch_submodules.sh` copies this pre-patched binary into the CIX submodule without modifying it.  It is byte for byte the binary `odp_bootchain` ships, and [its README](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) has the full analysis.
+The CIX binary-only `LcdGraphicsOutputDxe.efi` calls `LocateProtocol` with the constant `0x10` as the output pointer, which writes to address `0x10`.  Page 0 is mapped in the EDK II core so it goes unnoticed, Patina unmaps it and takes a data abort.  The [updated binary](./override/cix-edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi) changes one instruction at file offset `0x3924` (`mov x2, #0x10` to `add x2, sp, #0xb8`, bytes `020280d2` to `e2e30291`) so the unused result goes to a stack slot.  `patch_submodules.sh` copies this pre-patched binary into the CIX submodule without modifying it.  It is byte for byte the binary `odp_bootchain` ships, and [its README](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) has the full analysis.
 
 ### 7. Compiler compatibility (not Patina specific)
 
