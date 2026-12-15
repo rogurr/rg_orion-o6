@@ -1,0 +1,10 @@
+# Ignore rules for the Patina bootchain training module
+#
+# SPDX-License-Identifier: MIT
+#
+
+# Staging area created by setup_workspace.sh, including the CIX build output
+/workspace/
+
+# Keep the lock file that pins the Patina crates, the repository ignores Cargo.lock elsewhere
+!/patina_core/Cargo.lock

@@ -1,0 +1,12 @@
+# Git attribute overrides for the Patina bootchain training module
+#
+# SPDX-License-Identifier: MIT
+#
+
+# The CIX files these patches and copies apply to use a mix of LF and CRLF line endings, which must be kept byte for
+# byte or the patch no longer applies
+*.patch -text
+/files/** -text
+
+# Scripts run in Linux
+*.sh text eol=lf

@@ -1,0 +1,325 @@
+# Patina changes to the CIX edk2-platforms code, applied by patch_submodules.sh
+#
+# cix-edk2-platforms base: e5cb70f632756654672c66e0c2628d501feffa2c
+
+diff --git a/Platform/CIX/Sky1/Sky1Common.fdf.inc b/Platform/CIX/Sky1/Sky1Common.fdf.inc
+index c3fe7cb9..bae7e85f 100644
+--- a/Platform/CIX/Sky1/Sky1Common.fdf.inc
++++ b/Platform/CIX/Sky1/Sky1Common.fdf.inc
+@@ -6,49 +6,37 @@
+ #
+ ##
+ 
+-!if $(DIAGS_KERNEL_ENABLE) == TRUE
+-  INF Edk2OverridePkg/MdeModulePkg/Core/Dxe/DxeMain.inf
+-!else
+-  INF MdeModulePkg/Core/Dxe/DxeMain.inf
+-!endif
++  # Patina: the DXE core is the Rust binary built by patina_core instead of the EDK II DxeMain.  The FILE GUID has
++  # to be Patina's DXE_CORE_ID, which it uses to find its own memory allocation HOB.
++  FILE DXE_CORE = 23C9322F-2AF2-476A-BC4C-26BC88266C71 {
++    SECTION PE32 = Patina/o6_patina_core.efi
++    SECTION UI   = "DxeCore"
++  }
+ 
+-  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+   #
+   # PI DXE Drivers producing Architectural Protocols (EFI Services)
+   #
+-  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+-  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+-  INF Platform/CIX/Sky1/Drivers/S3SaveStateDxe/S3SaveStateDxe.inf
+ !if $(CFG_PARAM_MANAGE_ENABLE) == TRUE
+-  INF Platform/CIX/Sky1/Drivers/PlatformConfigParamsManageDxe/PlatformConfigParamsManageDxe.inf
+-  INF Silicon/CIX/Sky1/Drivers/ConfigParamsManageDxe/ConfigParamsManageDxe.inf
+ !endif
+ !if $(TOKEN_SETUP_SUPPORT) == TRUE
+-  INF Platform/CIX/Sky1/Drivers/PlatformSetupVariableInitDxe/PlatformSetupVariableInitDxe.inf
+ !endif
+-  INF Silicon/CIX/Sky1/Drivers/SocDxe/SocDxe.inf
+-  INF Platform/CIX/Sky1/Drivers/PlatformDxe/PlatformDxe.inf
+   INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
+   INF Silicon/CIX/Sky1/Drivers/RngDxe/RngDxe.inf
+   INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
+ !if $(SOC_PWR_CLK_RST_ENABLE) == TRUE
+   # SCMI Driver
+-  INF Platform/CIX/Sky1/Drivers/ArmScmiDxe/ArmScmiDxe.inf
+   # power
+ !if $(DIAGS_KERNEL_ENABLE) == TRUE
+   INF CixDiagsKernelPkg/Sky1/Drivers/PowerDxe/PowerDxe.inf
+ !else
+-  INF Silicon/CIX/Sky1/Drivers/PowerDxe/PowerDxe.inf
+ !endif
+   # clock
+   !if $(DIAGS_KERNEL_ENABLE) == TRUE
+     INF CixDiagsKernelPkg/Sky1/Drivers/ClockDxe/ClockDxe.inf
+   !else
+-    INF Silicon/CIX/Sky1/Drivers/ClockDxe/ClockDxe.inf
+   !endif
+ !endif
+   # reset
+-  INF Silicon/CIX/Sky1/Drivers/ResetDxe/ResetDxe.inf
+ 
+ !if $(SOC_CDNSP_ENABLE) == TRUE || $(SOC_CDNSP_HOST_ENABLE) == TRUE
+   INF Silicon/CIX/Sky1/Drivers/TypecPhyDxe/TypecPhyDxe.inf
+@@ -82,22 +70,16 @@
+ !endif
+ 
+ !if $(STMM_SUPPORT) == TRUE
+-  INF Platform/CIX/Sky1/Drivers/MmCommunicationDxe/ArmMmCommunication.inf
+ !endif
+ !if $(SOC_XSPI_ENABLE) == TRUE
+ !if $(STMM_SUPPORT) == TRUE
+-  INF Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.inf
+ !else
+-  INF Silicon/CIX/Sky1/Drivers/NorFlashDxe/NorFlashDxe.inf
+ !endif
+ !endif
+ !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == FALSE
+-  INF MdeModulePkg/Universal/FaultTolerantWriteDxe/FaultTolerantWriteDxe.inf
+ !endif
+ !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == TRUE
+-  INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableSmmRuntimeDxe.inf
+ !else
+-  INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+ !endif
+ !if $(EFUSE_OEM_KEY_ENABLE) == TRUE
+   INF Platform/CIX/Sky1/Drivers/EfuseOemKeyDxe/EfuseOemKeyDxe.inf
+@@ -136,12 +118,6 @@
+ !endif
+ !endif
+ 
+-!if $(DIAGS_KERNEL_ENABLE) == TRUE
+-  INF Edk2OverridePkg/ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+-!else
+-  INF ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+-!endif
+-  INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
+ !if $(POWER_BUTTON_ENABLE) == TRUE
+   INF Platform/CIX/Sky1/Drivers/PowerButtonDxe/PowerButtonDxe.inf
+ !endif
+@@ -150,7 +126,6 @@
+ !endif
+ 
+ #  INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
+-  INF Silicon/CIX/Sky1/Drivers/GenericWatchdogDxe/GenericWatchdogDxe.inf
+   INF MdeModulePkg/Universal/EbcDxe/EbcDxe.inf
+ 
+ !if $(SOC_GPIO_INTR_ENABLE) == TRUE
+diff --git a/Platform/Radxa/Orion/O6/O6.dsc b/Platform/Radxa/Orion/O6/O6.dsc
+index c6b17436..3609424b 100644
+--- a/Platform/Radxa/Orion/O6/O6.dsc
++++ b/Platform/Radxa/Orion/O6/O6.dsc
+@@ -221,6 +221,7 @@
+ # add some BuildOptions for platform requirement
+ ###################################################################################################
+ [BuildOptions]
++  GCC:*_*_*_CC_FLAGS              = -std=gnu11
+   GCC:DEBUG_*_*_CC_FLAGS          = -DDEBUG_MODE
+   GCC:RELEASE_*_*_CC_FLAGS        = -DMDEPKG_NDEBUG -DNDEBUG
+ 
+diff --git a/Platform/Radxa/Orion/O6/O6.fdf b/Platform/Radxa/Orion/O6/O6.fdf
+index be12c1ed..f086c80b 100644
+--- a/Platform/Radxa/Orion/O6/O6.fdf
++++ b/Platform/Radxa/Orion/O6/O6.fdf
+@@ -87,53 +87,51 @@ READ_LOCK_CAP      = TRUE
+ READ_LOCK_STATUS   = TRUE
+ 
+ 
+-  APRIORI DXE {
+-    INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+-    INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+-    INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
++  # Patina does not read the APRIORI file.  The former APRIORI drivers are listed first, in the same order, each
++  # with a TRUE dependency expression.  Patina's first dispatch pass then loads them before any other driver.
++  INF RuleOverride = COMPILE_TRUE_DEPEX MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+ !if $(SOC_PWR_CLK_RST_ENABLE) == TRUE
+-    # SCMI Driver
+-    INF Platform/CIX/Sky1/Drivers/ArmScmiDxe/ArmScmiDxe.inf
+-    # power
+-    INF Silicon/CIX/Sky1/Drivers/PowerDxe/PowerDxe.inf
+-    # clock
+-    INF Silicon/CIX/Sky1/Drivers/ClockDxe/ClockDxe.inf
++  # SCMI Driver
++  INF RuleOverride = COMPILE_TRUE_DEPEX Platform/CIX/Sky1/Drivers/ArmScmiDxe/ArmScmiDxe.inf
++  # power
++  INF RuleOverride = BINARY_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/PowerDxe/PowerDxe.inf
++  # clock
++  INF RuleOverride = BINARY_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/ClockDxe/ClockDxe.inf
+ !endif
+-    # reset
+-    INF Silicon/CIX/Sky1/Drivers/ResetDxe/ResetDxe.inf
+-    INF Platform/CIX/Sky1/Drivers/S3SaveStateDxe/S3SaveStateDxe.inf
+-    INF Silicon/CIX/Sky1/Drivers/SocDxe/SocDxe.inf
++  # reset
++  INF RuleOverride = BINARY_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/ResetDxe/ResetDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Platform/CIX/Sky1/Drivers/S3SaveStateDxe/S3SaveStateDxe.inf
++  INF RuleOverride = BINARY_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/SocDxe/SocDxe.inf
+ !if $(STMM_SUPPORT) == TRUE
+-    INF Platform/CIX/Sky1/Drivers/MmCommunicationDxe/ArmMmCommunication.inf
++  INF RuleOverride = BINARY_TRUE_DEPEX Platform/CIX/Sky1/Drivers/MmCommunicationDxe/ArmMmCommunication.inf
+ !endif
+ !if $(SOC_XSPI_ENABLE) == TRUE
+ !if $(STMM_SUPPORT) == TRUE
+-    INF Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.inf
+ !else
+-    INF Silicon/CIX/Sky1/Drivers/NorFlashDxe/NorFlashDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/NorFlashDxe/NorFlashDxe.inf
+ !endif
+ !endif
+ !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == FALSE
+-    INF MdeModulePkg/Universal/FaultTolerantWriteDxe/FaultTolerantWriteDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX MdeModulePkg/Universal/FaultTolerantWriteDxe/FaultTolerantWriteDxe.inf
+ !endif
+ !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == TRUE
+-    INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableSmmRuntimeDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX MdeModulePkg/Universal/Variable/RuntimeDxe/VariableSmmRuntimeDxe.inf
+ !else
+-    INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+ !endif
+ 
+-  INF ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+-  INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
+-  INF Silicon/CIX/Sky1/Drivers/GenericWatchdogDxe/GenericWatchdogDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX ArmPkg/Drivers/TimerDxe/TimerDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/GenericWatchdogDxe/GenericWatchdogDxe.inf
+ !if $(CFG_PARAM_MANAGE_ENABLE) == TRUE
+-    INF Platform/CIX/Sky1/Drivers/PlatformConfigParamsManageDxe/PlatformConfigParamsManageDxe.inf
+-    INF Silicon/CIX/Sky1/Drivers/ConfigParamsManageDxe/ConfigParamsManageDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Platform/CIX/Sky1/Drivers/PlatformConfigParamsManageDxe/PlatformConfigParamsManageDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Silicon/CIX/Sky1/Drivers/ConfigParamsManageDxe/ConfigParamsManageDxe.inf
+ !endif
+ !if $(TOKEN_SETUP_SUPPORT) == FALSE
+-    INF Platform/CIX/Sky1/Drivers/PlatformSetupVariableInitDxe/PlatformSetupVariableInitDxe.inf
+-    INF Platform/CIX/Sky1/Drivers/PlatformDxe/PlatformDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Platform/CIX/Sky1/Drivers/PlatformSetupVariableInitDxe/PlatformSetupVariableInitDxe.inf
++  INF RuleOverride = COMPILE_TRUE_DEPEX Platform/CIX/Sky1/Drivers/PlatformDxe/PlatformDxe.inf
+ !endif
+-  }
+ 
+ # inf file list has be move to Sky1Common.fdf.inc
+ # please put xxx.inf to Sky1Common.fdf.inc
+@@ -326,3 +324,37 @@ READ_LOCK_STATUS   = TRUE
+     UI  STRING="$(MODULE_NAME)" Optional
+     RAW BIN                |.bin
+   }
++
++#
++# Patina: rules that replace the dependency expression of a driver with TRUE, see the APRIORI replacement above
++#
++
++[Rule.Common.DXE_DRIVER.COMPILE_TRUE_DEPEX]
++  FILE DRIVER = $(NAMED_GUID) {
++    DXE_DEPEX    DXE_DEPEX              $(WORKSPACE)/edk2-project/Patina/True.depex
++    PE32         PE32                   $(INF_OUTPUT)/$(MODULE_NAME).efi
++    UI           STRING="$(MODULE_NAME)" Optional
++    RAW          ACPI  Optional               |.acpi
++    RAW          ASL   Optional               |.aml
++  }
++
++[Rule.Common.DXE_RUNTIME_DRIVER.COMPILE_TRUE_DEPEX]
++  FILE DRIVER = $(NAMED_GUID) {
++    DXE_DEPEX    DXE_DEPEX              $(WORKSPACE)/edk2-project/Patina/True.depex
++    PE32         PE32                   $(INF_OUTPUT)/$(MODULE_NAME).efi
++    UI           STRING="$(MODULE_NAME)" Optional
++  }
++
++[Rule.Common.DXE_DRIVER.BINARY_TRUE_DEPEX]
++  FILE DRIVER = $(NAMED_GUID) {
++    DXE_DEPEX DXE_DEPEX               $(WORKSPACE)/edk2-project/Patina/True.depex
++    PE32      PE32                    |.efi
++    UI        STRING="$(MODULE_NAME)" Optional
++  }
++
++[Rule.Common.DXE_RUNTIME_DRIVER.BINARY_TRUE_DEPEX]
++  FILE DRIVER = $(NAMED_GUID) {
++    DXE_DEPEX DXE_DEPEX               $(WORKSPACE)/edk2-project/Patina/True.depex
++    PE32      PE32                    |.efi
++    UI        STRING="$(MODULE_NAME)" Optional
++  }
+diff --git a/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c b/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+index 2be5b515..39ce4920 100644
+--- a/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
++++ b/Platform/Radxa/Orion/O6/mem_config/MemConfigBinTool.c
+@@ -53,7 +53,7 @@ MemConfigBinOutprint (
+   fclose(pFile);
+ }
+ 
+-void
++int
+ main (
+   void
+ )
+@@ -91,7 +91,7 @@ main (
+     // Initialize BIOS setup table with 0xFF
+     if (CdcbBlockList[index].guid == GUID_INVALID) {
+       printf("Error: Invalid GUID in entry %d\n", index);
+-      return;
++      return 1;
+     }
+ 
+     // Cal checksum
+@@ -131,4 +131,6 @@ main (
+   }
+   ((MEM_QUICK_CONFIG*)MemCfgBuf)->FeatHash = FeatHash;
+   MemConfigBinOutprint(MemCfgBuf, MemCfgBinSize);
++
++  return 0;
+ }
+diff --git a/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h b/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+index eb2f388c..1bea76fd 100644
+--- a/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
++++ b/Platform/Radxa/Platforms/CIX/Sky1/Include/RadxaSetupVar.h
+@@ -1,5 +1,5 @@
+ #ifndef _RADXA_SETUP_VAR_H_
+-#define _RXDXA_SETUP_VAR_H_
++#define _RADXA_SETUP_VAR_H_
+ 
+ #define RADXA_SETUP_VARIABLE_GUID \
+   { 0xeedf122d, 0xa912, 0x43d5, {0xaa, 0x11, 0x14, 0x27, 0x62, 0xdd, 0x96, 0xfa}}
+diff --git a/Platform/Radxa/Platforms/CIX/Sky1/Sky1Common.fdf.inc b/Platform/Radxa/Platforms/CIX/Sky1/Sky1Common.fdf.inc
+index 5fc0ede7..0e3cf10b 100644
+--- a/Platform/Radxa/Platforms/CIX/Sky1/Sky1Common.fdf.inc
++++ b/Platform/Radxa/Platforms/CIX/Sky1/Sky1Common.fdf.inc
+@@ -11,7 +11,6 @@
+   INF Platform/Radxa/Platforms/CIX/Sky1/Drivers/SystemInfoDxe/SystemInfoDxe.inf
+ 
+ !if $(TOKEN_SETUP_SUPPORT) == FALSE
+-  INF Platform/CIX/Sky1/Drivers/PlatformSetupVariableInitDxe/PlatformSetupVariableInitDxe.inf
+   INF Platform/Radxa/Platforms/CIX/Sky1/Drivers/PlatformConfigDxe/PlatformConfigDxe.inf
+ !endif
+ 
+diff --git a/Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.c b/Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.c
+index ca6f4c27..e642fc64 100644
+--- a/Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.c
++++ b/Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.c
+@@ -125,25 +125,7 @@ FlashMemoryInitEventNotify (
+   //       even if we only use the small block region of the NOR Flash.
+   //       The reason is when the NOR Flash memory is set into program mode, the command
+   //       is written as the base of the flash region (ie: Instance->DeviceBaseAddress)
+-  Status = gDS->AddMemorySpace (
+-                  EfiGcdMemoryTypeMemoryMappedIo,
+-                  NorFlashDevices->DeviceBaseAddress,
+-                  NorFlashDevices->DeviceSize,
+-                  EFI_MEMORY_UC | EFI_MEMORY_RUNTIME
+-                  );
+-  if (EFI_ERROR (Status)) {
+-    DebugPrint (
+-      DEBUG_ERROR,
+-      "%a: fail to add memory space base 0x%x, size 0x%x, status %r\n",
+-      __FUNCTION__,
+-      NorFlashDevices->DeviceBaseAddress,
+-      NorFlashDevices->DeviceSize,
+-      Status
+-      );
+-    ASSERT_EFI_ERROR (Status);
+-  }
+-
+-  DEBUG ((DEBUG_INFO, "%a: add flash space base 0x%x, length 0x%x to memory space\n", __FUNCTION__, NorFlashDevices->DeviceBaseAddress, NorFlashDevices->DeviceSize));
++  // Patina: the flash is already declared as MMIO by the resource descriptor HOBs, adding it again would fail
+ 
+   Status = gDS->SetMemorySpaceAttributes (
+                   NorFlashDevices->DeviceBaseAddress,
