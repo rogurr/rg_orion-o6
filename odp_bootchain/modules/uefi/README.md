@@ -15,7 +15,7 @@ CIX Sky1 SoC.
 
 The TianoCore EDK II core and BaseTools are shared in
 [`../../../common/edk2/`](../../../common/edk2/). Additional platform packages
-are shared in `common/cix-edk2-platforms` and `common/cix-edk2-non-osi`,
+are shared in `common/edk2-platforms` and `common/edk2-non-osi`,
 relative to the repository root.
 
 ## Build

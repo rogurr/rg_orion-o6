@@ -50,16 +50,16 @@ revisions.
 
 --------------------------------------------------------------------------------
 2. TianoCore EDK II Platforms
-   Path:    common/cix-edk2-platforms
+   Path:    common/edk2-platforms
    Upstream: https://github.com/tianocore/edk2-platforms
             (vendor fork: cixtech/cix_opensource__release__edk2-platforms)
-   License: BSD-2-Clause-Patent (see common/cix-edk2-platforms/License.txt
+   License: BSD-2-Clause-Patent (see common/edk2-platforms/License.txt
             and License-History.txt). Some third-party components included
             therein are under their own terms; see per-package license files.
 
 --------------------------------------------------------------------------------
 3. TianoCore EDK II Non-OSI
-   Path:    common/cix-edk2-non-osi
+   Path:    common/edk2-non-osi
    Upstream: https://github.com/tianocore/edk2-non-osi
             (vendor fork: cixtech/cix_opensource__release__edk2-non-osi)
    License: Mixed. Predominantly BSD-2-Clause-Patent for source code, with

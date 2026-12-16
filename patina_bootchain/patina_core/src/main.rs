@@ -15,7 +15,7 @@ use patina::serial::uart::UartPl011;
 use patina_dxe_core::*;
 use patina_ffs_extractors::CompositeSectionExtractor;
 
-// Values below come from the CIX reference code in common/cix-edk2-platforms.
+// Values below come from the CIX reference code in common/edk2-platforms.
 
 /// Debug UART (UART3, 40 pin header).  Matches `PcdSerialRegisterBase` when `DEBUG_ON_UART3` is TRUE in the O6 build,
 /// so Patina and EDK II share a serial console.  The port is already initialized by the time Patina starts.

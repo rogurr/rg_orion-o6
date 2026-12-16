@@ -55,7 +55,7 @@ mod tests {
     fn acpi_tables_dir() -> PathBuf {
         // Path to the ACPI tables submodule relative to the workspace root.
         const ACPI_SUBMODULE_PATH: &str =
-            "common/cix-edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables";
+            "common/edk2-platforms/Platform/Radxa/Orion/O6/Drivers/AcpiPlatfomTables";
 
         // Cargo sets CARGO_MANIFEST_DIR to the directory containing this crate's Cargo.toml
         // (common/tests/acpi). Derive paths from this instead of the process current working directory.

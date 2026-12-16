@@ -18,8 +18,8 @@ export ODP_PATH_TARGET_OUTPUT      := $(ODP_PATH_BUILD_OUTPUT)/$(ODP_BUILD_TARGE
 export ODP_PATH_BINS_OUTPUT        := $(ODP_PATH_TARGET_OUTPUT)/bootchain
 export ODP_PATH_BOOTCHAIN          := $(CURDIR)
 export ODP_PATH_COMMON             := $(CURDIR)/../common
-export ODP_PATH_PACKAGE_TOOL       := $(ODP_PATH_COMMON)/cix-edk2-non-osi/Platform/CIX/Sky1/PackageTool
-export ODP_PATH_O6                 := $(ODP_PATH_COMMON)/cix-edk2-platforms/Platform/Radxa/Orion/O6
+export ODP_PATH_PACKAGE_TOOL       := $(ODP_PATH_COMMON)/edk2-non-osi/Platform/CIX/Sky1/PackageTool
+export ODP_PATH_O6                 := $(ODP_PATH_COMMON)/edk2-platforms/Platform/Radxa/Orion/O6
 export ODP_PATH_DOWNLOADS          := $(CURDIR)/downloads
 export ODP_PATH_GCC5_PREFIX        := $(ODP_PATH_DOWNLOADS)/gnu-toolchain/bin/aarch64-none-elf-
 

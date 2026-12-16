@@ -1,6 +1,6 @@
 # Patina changes to the CIX edk2-platforms code, applied by patch_submodules.sh
 #
-# cix-edk2-platforms base: e5cb70f632756654672c66e0c2628d501feffa2c
+# edk2-platforms base: e5cb70f632756654672c66e0c2628d501feffa2c
 
 diff --git a/Platform/CIX/Sky1/Sky1Common.fdf.inc b/Platform/CIX/Sky1/Sky1Common.fdf.inc
 index c3fe7cb9..bae7e85f 100644

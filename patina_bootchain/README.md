@@ -2,16 +2,14 @@
 
 This directory is a training module showing the changes necessary to add the [Patina](https://github.com/OpenDevicePartnership/patina) Rust DXE core to the unmodified CIX reference code.  It follows the guidelines provided in the [Patina documentation](https://opendevicepartnership.github.io/patina/) and implements only the necessary items to allow the CIX code as provided to boot.
 
-The [odp_bootchain](../odp_bootchain/README.md) project also contains a Patina DXE core, but includes numerous other changes making it difficult to see what minimal changes are needed to enable Patina as a baseline.
+The [odp_bootchain](../odp_bootchain/README.md) project also contains a Patina DXE core, but includes numerous other changes making it difficult to see what changes are needed to enable Patina as a baseline.
 
 ## Quick Start
 
-The CIX reference code can be built using the [`odp_bootchain`](../odp_bootchain/README.md#environment-setup) project environment, or by following the [CIX BIOS](https://github.com/cixtech/bios) documentation.  Note that the CIX environment is missing Rust, so you will also need to install [Rust](https://rust-lang.org/tools/install/) if following their setup guide.
-
-Once in the Linux build environment, run the following steps:
+For this experiment, it is suggested to follow the instructions from the [CIX BIOS](https://github.com/cixtech/bios) build.  The readme will walk through how to setup the environment and build normally.  Once that is working, the following steps can be followed:
 
 ```bash
-# 1. Apply the Patina changes to the CIX submodules in ../common
+# 1. Apply the Patina changes patch to the CIX submodules in ../common
 bash patina_bootchain/patch_submodules.sh
 
 # 2. Build the Patina DXE core with Rust (the toolchain is selected by rust-toolchain.toml)
@@ -27,7 +25,7 @@ cd patina_bootchain/workspace
 
 The flash image is `patina_bootchain/workspace/output/cix_flash_all.bin` and the UEFI image alone is `SKY1_BL33_UEFI.fd`.  Flash it as described in [SPI-NOR Flashing](../odp_bootchain/README.md#spi-nor-flashing).  Patina logs to the same UART3 serial console the CIX firmware uses (see [Serial Debug Logs](../odp_bootchain/README.md#serial-debug-logs)), expect lines starting with `[Patina INFO]`, the first being `Patina DXE Core entry`.
 
-There is no build option to select between modified and unmodified code.  To build the original CIX code, restore the tracked files with `git restore .` in the affected submodules and remove the files added by this module.  Restoring tracked files also discards any other edits to them.  The CIX build also rewrites two tracked files in `common/cix-edk2-platforms/Platform/Radxa/Orion/O6/pm_config/`, which is unrelated to this module.
+There is no build option to select between modified and unmodified code.  To build the original CIX code, restore the tracked files with `git restore .` in the affected submodules and remove the files added by this module.  Restoring tracked files also discards any other edits to them.  The CIX build also rewrites two tracked files in `common/edk2-platforms/Platform/Radxa/Orion/O6/pm_config/`, which is unrelated to this module.
 
 The CIX script builds a RELEASE image, so EDK II `DEBUG()` output is compiled out.  Patina logging is independent and stays on at `Info` level.
 
@@ -38,9 +36,9 @@ The CIX script builds a RELEASE image, so EDK II `DEBUG()` output is compiled ou
 | `patch_submodules.sh` | Applies all changes to the submodules with no command-line parameters.  Safe to repeat, and refuses to run if a submodule is not at the commit the changes were written for. |
 | `setup_workspace.sh` | Creates `workspace/`, the layout `build_and_package.sh` expects, and builds EDK II BaseTools. |
 | `patina_core/` | Rust crate that builds the Patina DXE core: `src/main.rs` is the entire platform-specific code. |
-| `override/cix-edk2-platforms.patch` | Text edits to existing CIX files. |
-| `override/cix-edk2-platforms/` | Files copied over the CIX submodule at the same relative path. |
-| `override/cix-edk2-non-osi/` | Updated LCD driver binary copied over the CIX submodule at the same relative path. |
+| `override/edk2-platforms.patch` | Text edits to existing CIX files. |
+| `override/edk2-platforms/` | Files copied over the CIX submodule at the same relative path. |
+| `override/edk2-non-osi/` | Updated LCD driver binary copied over the CIX submodule at the same relative path. |
 | `workspace/` | Generated, git ignored.  Holds the CIX build output. |
 
 ## What Changes and Why
@@ -72,7 +70,7 @@ This is a stop-gap until each driver's real dependency expression can be trusted
 
 ### 4. Memory map as HOBs (`ArmPlatformLibMem.c`)
 
-Patina builds its page tables from the HOB list and needs a cache attribute for every region, which only the version 2 resource descriptor HOB carries.  The EDK II core ignores that HOB type.  [`ArmPlatformLibMem.c`](./override/cix-edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c) replaces the CIX file and publishes a v2 HOB for each region of the CIX virtual memory map:
+Patina builds its page tables from the HOB list and needs a cache attribute for every region, which only the version 2 resource descriptor HOB carries.  The EDK II core ignores that HOB type.  [`ArmPlatformLibMem.c`](./override/edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c) replaces the CIX file and publishes a v2 HOB for each region of the CIX virtual memory map:
 
 | Region | Type | Cache attribute |
 | --- | --- | --- |
@@ -93,7 +91,7 @@ The driver declares the flash as MMIO with `AddMemorySpace`.  The HOBs above alr
 
 ### 6. Display driver binary (`LcdGraphicsOutputDxe.efi`)
 
-The CIX binary-only `LcdGraphicsOutputDxe.efi` calls `LocateProtocol` with the constant `0x10` as the output pointer, which writes to address `0x10`.  Page 0 is mapped in the EDK II core so it goes unnoticed, Patina unmaps it and takes a data abort.  The [updated binary](./override/cix-edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi) changes one instruction at file offset `0x3924` (`mov x2, #0x10` to `add x2, sp, #0xb8`, bytes `020280d2` to `e2e30291`) so the unused result goes to a stack slot.  `patch_submodules.sh` copies this pre-patched binary into the CIX submodule without modifying it.  It is byte for byte the binary `odp_bootchain` ships, and [its README](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) has the full analysis.
+The CIX binary-only `LcdGraphicsOutputDxe.efi` calls `LocateProtocol` with the constant `0x10` as the output pointer, which writes to address `0x10`.  Page 0 is mapped in the EDK II core so it goes unnoticed, Patina unmaps it and takes a data abort.  The [updated binary](./override/edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi) changes one instruction at file offset `0x3924` (`mov x2, #0x10` to `add x2, sp, #0xb8`, bytes `020280d2` to `e2e30291`) so the unused result goes to a stack slot.  `patch_submodules.sh` copies this pre-patched binary into the CIX submodule without modifying it.  It is byte for byte the binary `odp_bootchain` ships, and [its README](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) has the full analysis.
 
 ### 7. Compiler compatibility (not Patina specific)
 

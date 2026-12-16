@@ -33,8 +33,8 @@ mkdir -p edk2
 for entry in "${COMMON_DIR}/edk2"/*; do
     ln -sfn "${entry}" "edk2/${entry##*/}"
 done
-ln -sfn "${COMMON_DIR}/cix-edk2-platforms" edk2-platforms
-ln -sfn "${COMMON_DIR}/cix-edk2-non-osi" edk2-non-osi
+ln -sfn "${COMMON_DIR}/edk2-platforms" edk2-platforms
+ln -sfn "${COMMON_DIR}/edk2-non-osi" edk2-non-osi
 
 # The Patina DXE core binary and the always-TRUE dependency expression the FDF refers to.  The CIX script adds an
 # edk2-project directory to the package path when it exists, which lets the FDF find these without copying anything

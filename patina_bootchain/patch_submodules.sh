@@ -13,19 +13,19 @@ set -euo pipefail
 # General defines
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_DIR="$(cd "${SCRIPT_DIR}/../common" && pwd)"
-PLATFORMS_DIR="${COMMON_DIR}/cix-edk2-platforms"
-NON_OSI_DIR="${COMMON_DIR}/cix-edk2-non-osi"
+PLATFORMS_DIR="${COMMON_DIR}/edk2-platforms"
+NON_OSI_DIR="${COMMON_DIR}/edk2-non-osi"
 
 # The submodule commits these changes were written against
 PLATFORMS_COMMIT=e5cb70f632756654672c66e0c2628d501feffa2c
 NON_OSI_COMMIT=e725a1d3fed47cdc7656d1cb4d77120951ce2eb5
 
 # Text edits to existing CIX files, applied with git
-PLATFORMS_PATCH="${SCRIPT_DIR}/override/cix-edk2-platforms.patch"
+PLATFORMS_PATCH="${SCRIPT_DIR}/override/edk2-platforms.patch"
 
 # Files copied over, or into, the CIX submodules at the same relative path
-PLATFORMS_FILES="${SCRIPT_DIR}/override/cix-edk2-platforms"
-NON_OSI_FILES="${SCRIPT_DIR}/override/cix-edk2-non-osi"
+PLATFORMS_FILES="${SCRIPT_DIR}/override/edk2-platforms"
+NON_OSI_FILES="${SCRIPT_DIR}/override/edk2-non-osi"
 
 # Run git inside a submodule, tolerating a checkout owned by a different user such as inside a container
 git_in() {
