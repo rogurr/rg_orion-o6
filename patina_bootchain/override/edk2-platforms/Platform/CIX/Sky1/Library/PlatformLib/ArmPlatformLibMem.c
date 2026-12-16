@@ -20,7 +20,7 @@
 
 extern UINT64  mSystemMemoryEnd;
 
-//// PATINA
+//## PATINA
 //
 // This entire file was re-written to support the ArmPlatformGetVirtualMemoryMap function
 // which was updated to produce version 2 of the resource descriptor HOBs that cover the
@@ -28,7 +28,7 @@ extern UINT64  mSystemMemoryEnd;
 // each v2 HOB to build its page tables, EDK II DXE cores ignore the v2 HOBs.
 //
 // This file replaces the CIX version of the same name, it is copied over the submodule
-// copy by patina_bootchain/patch_submodules.sh.
+// copy by patina_bootchain/apply_override.sh.
 //
 
 

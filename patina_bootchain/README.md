@@ -9,8 +9,8 @@ The [odp_bootchain](../odp_bootchain/README.md) project also contains a Patina D
 For this experiment, it is suggested to follow the instructions from the [CIX BIOS](https://github.com/cixtech/bios) build.  The readme will walk through how to setup the environment and build normally.  Once that is working, the following steps can be followed:
 
 ```bash
-# 1. Apply the Patina changes patch to the CIX submodules in ../common
-bash patina_bootchain/patch_submodules.sh
+# 1. Copy the Patina override files on top of the CIX submodules in ../common
+bash patina_bootchain/apply_override.sh
 
 # 2. Build the Patina DXE core with Rust (the toolchain is selected by rust-toolchain.toml)
 (cd patina_bootchain/patina_core && cargo build --release --locked)
@@ -25,7 +25,7 @@ cd patina_bootchain/workspace
 
 The flash image is `patina_bootchain/workspace/output/cix_flash_all.bin` and the UEFI image alone is `SKY1_BL33_UEFI.fd`.  Flash it as described in [SPI-NOR Flashing](../odp_bootchain/README.md#spi-nor-flashing).  Patina logs to the same UART3 serial console the CIX firmware uses (see [Serial Debug Logs](../odp_bootchain/README.md#serial-debug-logs)), expect lines starting with `[Patina INFO]`, the first being `Patina DXE Core entry`.
 
-There is no build option to select between modified and unmodified code.  To build the original CIX code, restore the tracked files with `git restore .` in the affected submodules and remove the files added by this module.  Restoring tracked files also discards any other edits to them.  The CIX build also rewrites two tracked files in `common/edk2-platforms/Platform/Radxa/Orion/O6/pm_config/`, which is unrelated to this module.
+There is no build option to select between modified and unmodified code.  The override folders mirror `common/`, so step 1 is just a copy (`cp -r patina_bootchain/override/. common/`, which `apply_override.sh` runs after checking the submodule commits).  To see exactly what changed, run `git diff` inside `common/edk2-platforms` and `common/edk2-non-osi` after copying, or compare a file in `override/` with its twin in `common/` in your diff tool of choice.  To build the original CIX code, run `git restore .` in `common/edk2-platforms` and `common/edk2-non-osi`, which also discards any other edits to tracked files there.  The CIX build also rewrites two tracked files in `common/edk2-platforms/Platform/Radxa/Orion/O6/pm_config/`, which is unrelated to this module.
 
 The CIX script builds a RELEASE image, so EDK II `DEBUG()` output is compiled out.  Patina logging is independent and stays on at `Info` level.
 
@@ -33,17 +33,17 @@ The CIX script builds a RELEASE image, so EDK II `DEBUG()` output is compiled ou
 
 | Path | Purpose |
 | --- | --- |
-| `patch_submodules.sh` | Applies all changes to the submodules with no command-line parameters.  Safe to repeat, and refuses to run if a submodule is not at the commit the changes were written for. |
-| `setup_workspace.sh` | Creates `workspace/`, the layout `build_and_package.sh` expects, and builds EDK II BaseTools. |
+| `apply_override.sh` | Copies `override/` on top of `../common` after checking each submodule is at the commit the files were written for.  Safe to repeat. |
+| `setup_workspace.sh` | Creates `workspace/`, the layout `build_and_package.sh` expects. |
 | `patina_core/` | Rust crate that builds the Patina DXE core: `src/main.rs` is the entire platform-specific code. |
-| `override/edk2-platforms.patch` | Text edits to existing CIX files. |
-| `override/edk2-platforms/` | Files copied over the CIX submodule at the same relative path. |
-| `override/edk2-non-osi/` | Updated LCD driver binary copied over the CIX submodule at the same relative path. |
+| `override/` | Complete replacement files, laid out exactly like `../common`.  Anything here overwrites the same path in the matching submodule. |
+| `override/edk2-platforms/` | Modified copies of the CIX files, see below. |
+| `override/edk2-non-osi/` | The pre-patched LCD driver binary. |
 | `workspace/` | Generated, git ignored.  Holds the CIX build output. |
 
 ## What Changes and Why
 
-Every change below is needed by Patina, except the last group which is needed only by newer compilers.
+Every change below is needed by Patina.
 
 ### 1. The Rust DXE core (`patina_core`)
 
@@ -83,7 +83,7 @@ Patina builds its page tables from the HOB list and needs a cache attribute for 
 | End of DRAM up to `PcdDramHighSpaceBase` | MMIO | Uncached |
 | High DRAM (when the memory configuration reports it) | System memory | Write back |
 
-The file is copied, not patched, because it is a rewrite.  It is the ODP file, which carries the fix that sizes system RAM from `mSystemMemoryEnd` instead of the PCDs.
+The file is a rewrite of the CIX file.  It is the ODP file, which carries the fix that sizes system RAM from `mSystemMemoryEnd` instead of the PCDs.
 
 ### 5. Flash driver (`NorFlashStmmRuntimeDxe.c`)
 
@@ -91,26 +91,13 @@ The driver declares the flash as MMIO with `AddMemorySpace`.  The HOBs above alr
 
 ### 6. Display driver binary (`LcdGraphicsOutputDxe.efi`)
 
-The CIX binary-only `LcdGraphicsOutputDxe.efi` calls `LocateProtocol` with the constant `0x10` as the output pointer, which writes to address `0x10`.  Page 0 is mapped in the EDK II core so it goes unnoticed, Patina unmaps it and takes a data abort.  The [updated binary](./override/edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi) changes one instruction at file offset `0x3924` (`mov x2, #0x10` to `add x2, sp, #0xb8`, bytes `020280d2` to `e2e30291`) so the unused result goes to a stack slot.  `patch_submodules.sh` copies this pre-patched binary into the CIX submodule without modifying it.  It is byte for byte the binary `odp_bootchain` ships, and [its README](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) has the full analysis.
-
-### 7. Compiler compatibility (not Patina specific)
-
-The CIX source predates GCC 15, which this repository's container and recent distributions use.  Three small fixes are needed to build with it, the same ones `odp_bootchain` carries:
-
-| File | Fix |
-| --- | --- |
-| `O6.dsc` | `-std=gnu11`.  GCC 15 defaults to C23 where `()` means `(void)`, which breaks CIX function pointer tables. |
-| `RadxaSetupVar.h` | Header guard `#define` matched to its `#ifndef` (`-Werror=header-guard`). |
-| `MemConfigBinTool.c` | `main` returns `int`.  The old `void main` left an arbitrary exit status that failed `make`. |
+The CIX binary-only `LcdGraphicsOutputDxe.efi` calls `LocateProtocol` with the constant `0x10` as the output pointer, which writes to address `0x10`.  Page 0 is mapped in the EDK II core so it goes unnoticed, Patina unmaps it and takes a data abort.  The [updated binary](./override/edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi) changes one instruction at file offset `0x3924` (`mov x2, #0x10` to `add x2, sp, #0xb8`, bytes `020280d2` to `e2e30291`) so the unused result goes to a stack slot.  `apply_override.sh` copies this pre-patched binary into the CIX submodule without modifying it.  It is byte for byte the binary `odp_bootchain` ships, and [its README](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) has the full analysis.
 
 ## The Build Workspace
 
-`build_and_package.sh` assumes `edk2`, `edk2-platforms` and `edk2-non-osi` are next to each other in the current directory, with its tools below them.  Here they live in `../common` under different names, and the CIX build resolves paths such as `$(WORKSPACE)/../edk2-platforms` physically, so a symlink to `common/edk2` would put `..` in the wrong place.  `setup_workspace.sh` therefore makes `edk2` a real directory of links into the submodule and links the other two packages next to it, which lets the CIX script run unmodified.  It also:
+`build_and_package.sh` assumes `edk2`, `edk2-platforms` and `edk2-non-osi` are next to each other in the current directory, with its tools below them.  Here they live in `../common` under different names, and the CIX build resolves paths such as `$(WORKSPACE)/../edk2-platforms` physically, so a symlink to `common/edk2` would put `..` in the wrong place.  `setup_workspace.sh` therefore makes `edk2` a real directory of links into the submodule and links the other two packages next to it, which lets the CIX script run unmodified.  It also links the installed `iasl` where the script looks for ACPICA, instead of building it from source.
 
-- links the installed `iasl` where the script looks for ACPICA, instead of building it from source,
-- downloads the GNU toolchain with [`common/tools/download-gnu-toolchain.sh`](../common/tools/download-gnu-toolchain.sh) on x86_64 hosts (an aarch64 host uses its native gcc),
-- builds BaseTools with `-std=gnu11`, so the later plain `make` in the CIX script finds nothing to do,
-- adds a `python` command, which the O6 DSC `PREBUILD` step runs, when only `python3` exists.  It prints the `PATH` line to use if it needs to.
+The module does not change the build environment.  Use the compiler and host tools the [CIX BIOS](https://github.com/cixtech/bios) instructions advertise (the GNU toolchain goes in `workspace/tools/gcc`).  Newer compilers than CIX's can fail on the unmodified CIX source, and no workarounds for that are included.
 
 ## What Is Deliberately Left Out
 
@@ -120,8 +107,8 @@ Patina requires that `ConnectController` is called for handles a driver creates 
 
 ## Verification Status
 
-The whole flow above was run from a clean tree on an aarch64 WSL (Ubuntu) host.  The firmware builds with the unmodified CIX script and produces `cix_flash_all.bin`.  The Rust core passes `cargo fmt --check` and `clippy -D warnings`.  The resulting firmware volume was compared with a build of the unmodified CIX code: the only differences are the Patina core added and `DxeMain`, `CpuDxe` and `ArmGicDxe` removed, and the former APRIORI drivers come first, in order, each with a `TRUE` dependency expression.
+The overrides were built from a clean tree on an aarch64 WSL (Ubuntu) host with GCC 15, and the firmware built and produced `cix_flash_all.bin`.  That build also carried three GCC 15 compatibility fixes (`-std=gnu11` in `O6.dsc`, a header guard in `RadxaSetupVar.h` and `int main` in `MemConfigBinTool.c`) that have since been removed on purpose, so **the current override set has not been built**.  Without them the unmodified CIX source is expected to fail with GCC 15, and is expected to build with the GCC version CIX advertises, which has not been tried.  The Rust core passes `cargo fmt --check` and `clippy -D warnings`.  In the earlier build the resulting firmware volume was compared with a build of the unmodified CIX code: the only differences were the Patina core added and `DxeMain`, `CpuDxe` and `ArmGicDxe` removed, and the former APRIORI drivers first, in order, each with a `TRUE` dependency expression.
 
-The compressed volume uses about 1.8 MiB of the 0x1F0000 byte UEFI image, leaving roughly 148 KiB.  Adding drivers or enabling Patina features will need room found elsewhere.
+The compressed volume used about 1.8 MiB of the 0x1F0000 byte UEFI image, leaving roughly 148 KiB.  Adding drivers or enabling Patina features will need room found elsewhere.
 
-The image has not been booted on hardware.  The toolchain download used on x86_64 hosts (`setup_workspace.sh` calls the same script `odp_bootchain` uses) was not exercised, because the test host is aarch64 and uses its native gcc.
+The image has not been booted on hardware.

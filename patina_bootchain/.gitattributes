@@ -3,9 +3,8 @@
 # SPDX-License-Identifier: MIT
 #
 
-# The CIX files these patches and copies apply to use a mix of LF and CRLF line endings, which must be kept byte for
-# byte or the patch no longer applies
-*.patch -text
+# The override files are copies of CIX files, which use a mix of LF and CRLF line endings.  Keep them byte for byte so
+# a diff against the CIX originals only shows real changes.
 /override/** -text
 
 # Scripts run in Linux

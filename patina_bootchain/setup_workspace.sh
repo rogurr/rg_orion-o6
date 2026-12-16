@@ -17,10 +17,7 @@ WORKSPACE_DIR="${SCRIPT_DIR}/workspace"
 # Output of 'cargo build --release' in patina_core, linked into the workspace for the FDF to find
 PATINA_CORE_EFI="${SCRIPT_DIR}/patina_core/target/aarch64-unknown-uefi/release/o6_patina_core.efi"
 
-# Name build_and_package.sh gives the x86_64 GNU toolchain directory it looks for
-CIX_TOOLCHAIN_NAME="gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf"
-
-mkdir -p "${WORKSPACE_DIR}/tools/gcc" "${WORKSPACE_DIR}/tools/bin"
+mkdir -p "${WORKSPACE_DIR}/tools/gcc"
 cd "${WORKSPACE_DIR}"
 
 # CIX package layout.  The CIX build resolves paths such as $(WORKSPACE)/../edk2-platforms physically, so edk2 must be
@@ -46,12 +43,8 @@ if [[ ! -e edk2-project/Patina/o6_patina_core.efi ]]; then
     echo "warning: ${PATINA_CORE_EFI} not built yet, run 'cargo build --release' in patina_core before building." >&2
 fi
 
-# The cross compiler.  An aarch64 host uses its native gcc, which the CIX script selects by itself.
-if [[ "$(uname -m)" != "aarch64" ]]; then
-    export ODP_PATH_GCC5_PREFIX="${WORKSPACE_DIR}/tools/gcc/gnu-toolchain/bin/aarch64-none-elf-"
-    "${COMMON_DIR}/tools/download-gnu-toolchain.sh"
-    ln -sfn gnu-toolchain "tools/gcc/${CIX_TOOLCHAIN_NAME}"
-fi
+# The GNU cross compiler is not provided here.  Install the one CIX advertises into tools/gcc as described in the CIX
+# BIOS instructions.  An aarch64 host uses its native gcc, which the CIX script selects by itself.
 
 # The CIX script builds ACPICA from source when this directory is missing, use the installed iasl instead
 if ! command -v iasl >/dev/null; then
@@ -60,20 +53,5 @@ if ! command -v iasl >/dev/null; then
 fi
 mkdir -p tools/acpica/generate/unix/bin
 ln -sf "$(command -v iasl)" tools/acpica/generate/unix/bin/iasl
-
-# The O6 DSC PREBUILD step runs 'python', which newer distributions only provide as python3
-if ! command -v python >/dev/null; then
-    ln -sf "$(command -v python3)" tools/bin/python
-    export PATH="${WORKSPACE_DIR}/tools/bin:${PATH}"
-    echo "note: no 'python' command found, before building run: export PATH=\"${WORKSPACE_DIR}/tools/bin:\$PATH\""
-fi
-
-# Build BaseTools now.  The CIX script runs a plain make that is a no-op once this succeeds, and a recent host gcc
-# otherwise fails on BaseTools' pre-C23 function declarations.
-basetools_flags=(BUILD_CC="${CC:-cc} -std=gnu11")
-if [[ "$(uname -m)" == "aarch64" ]]; then
-    basetools_flags+=(BUILD_LFLAGS=-no-pie EXTRA_LDFLAGS=-no-pie)
-fi
-make -C "${COMMON_DIR}/edk2/BaseTools" "${basetools_flags[@]}"
 
 echo "Workspace ready: ${WORKSPACE_DIR}"
