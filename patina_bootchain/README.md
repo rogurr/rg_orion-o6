@@ -35,68 +35,30 @@ The copy command changes the following files in the CIX reference code.
 
 The Patina project is a collection of crates ingested by a platform specific DXE core driver.  So the patina_core folder is an example of an Orion O6 specific `main.rs` file configured to support the minimal compilation time configuation necessary for the core.
 
-### 2. Swap the DXE core (`Sky1Common.fdf.inc`)
+### 2. File: edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi
 
-The C `DxeMain.inf` is replaced by a `FILE DXE_CORE` entry that embeds the Rust binary.  Its GUID must be `23C9322F-2AF2-476A-BC4C-26BC88266C71`, Patina's `DXE_CORE_ID`, because Patina finds the memory allocation HOB the DXE IPL created for it by that GUID.  Patina also provides the CPU architectural protocol and the GIC itself, so `CpuDxe` and `ArmGicDxe` are removed.  `TimerDxe` stays.
+Due to Patina's more stringent checking of memory usage, this pre-compiled binary was found to have code that used an uninitialized NULL pointer.  Since the code is not available, AI was able to patch the binary directly.  The issue has been fed back to the owner of the original code.
 
-The file name in the FDF is relative to the package path.  Step 4 of the Quick Start copies the binary into `common/edk2-project/Patina/`, a directory the CIX script already adds to the package path when it exists, so nothing is copied into a submodule.
+### 3. File: edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c
 
-### 3. Replace the APRIORI list (`O6.fdf`, `Sky1Common.fdf.inc`)
+Patina has requirements for properly defining memory usage through the use of HOBs.  This file was re-written to follow the rules outlined by the [Patina documentation](https://opendevicepartnership.github.io/patina/integrate/patina_dxe_core_requirements.html) to remove region overlaps, define all regions, and to use the latest HOB versions defined in the spec.
 
-The EDK II core dispatches the drivers in the `APRIORI DXE` list first and in order, no matter what their dependency expressions say.  Patina does not read the APRIORI file.  The workaround is to give each of those drivers a dependency expression of just `TRUE` and list them first in the firmware volume, in the original order.  Patina's first dispatch pass then loads them before anything else, in that order.
+### 4. File: edk2-platforms/Platform/CIX/Sky1/Sky1Common.fdf.inc
 
-- Four rules (`COMPILE_TRUE_DEPEX` and `BINARY_TRUE_DEPEX` for `DXE_DRIVER` and `DXE_RUNTIME_DRIVER`) take the dependency expression from `Patina/True.depex` instead of the build.  The prebuilt CIX binary drivers need their own rule because their file comes from `|.efi`.
-- `O6.fdf` lists the former APRIORI drivers with `INF RuleOverride = ...` where the APRIORI block was.  The `!if` conditions are unchanged.
-- A driver can only be in a firmware volume once (`GenFv` fails with a duplicate file GUID), so those same drivers are removed from the shared `Sky1Common.fdf.inc` files that listed them a second time.
-- `True.depex` is two bytes, the `TRUE` opcode `0x06` and `END` opcode `0x08`.  Step 4 of the Quick Start writes it.
+The first change in this file is to remove the EDKII DXE Main driver and insert a link to ingest the new Patina DXE driver.  Since the Patina is compiled independently, the .fdf only needs to point to the final binary to add it to the firmware volume.
 
-This is a stop-gap until each driver's real dependency expression can be trusted.
+The second change is marked by APRIORI_OVERRIDE.  Patina does not [support a priori file](https://opendevicepartnership.github.io/patina/integrate/patina_dxe_core_requirements.html#12-a-priori-driver-dispatch-is-not-allowed), so these changes are a workaround until the original reference code can be updated to properly support a dependency expression in all drivers.  The drivers are being commented out here so the priori section can be used to make sure they load in the proper sequence.
 
-### 4. Memory map as HOBs (`ArmPlatformLibMem.c`)
+### 5. File: edk2-platforms/Platform/Radxa/Orion/O6/O6.fdf
 
-Patina builds its page tables from the HOB list and needs a cache attribute for every region, which only the version 2 resource descriptor HOB carries.  The EDK II core ignores that HOB type.  [`ArmPlatformLibMem.c`](./override/edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c) replaces the CIX file and publishes a v2 HOB for each region of the CIX virtual memory map:
+This file contains the original priori list which is now being used to force those specific files to be at the top of the drivers listed in the firmware volume and forces each dependency expression to be TRUE.  Then when the dispatcher loads this first firmware volume, they all have a DEPEX that is satisfied so they load in sequence before any other drivers.  This is not a recommended mechanism to work around the requirement of having a valid dependency expression without a priori list, but is being used in this demonstration to show what needs to be done to boot.
 
-| Region | Type | Cache attribute |
-| --- | --- | --- |
-| `0x1000` up to the start of DRAM | MMIO | Uncached (the first page stays unmapped to catch NULL accesses) |
-| Reserved secure memory | System memory | Write combining |
-| Reserved shared non-secure memory | System memory | Write combining |
-| UEFI image in RAM (`PcdFdBaseAddress`) | System memory | Write back |
-| Frame buffer | Reserved | Write combining |
-| System RAM | System memory | Write back |
-| End of DRAM up to `PcdDramHighSpaceBase` | MMIO | Uncached |
-| High DRAM (when the memory configuration reports it) | System memory | Write back |
+The changes to the rule section are changes that force the build scripts to use a TRUE depex instead of evaluating what GUIDs are in the driver's .inf file.
 
-The file is a rewrite of the CIX file.  It is the ODP file, which carries the fix that sizes system RAM from `mSystemMemoryEnd` instead of the PCDs.
+### 6. File: edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Sky1Common.fdf.inc
 
-### 5. Flash driver (`NorFlashStmmRuntimeDxe.c`)
+Same change as the Sky1Common.fdf.inc to remove a driver in the priori list.
 
-The driver declares the flash as MMIO with `AddMemorySpace`.  The HOBs above already declare it, so Patina rejects the second declaration.  The call is removed.
+### 7. File: edk2-platforms/Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.c
 
-### 6. Display driver binary (`LcdGraphicsOutputDxe.efi`)
-
-The CIX binary-only `LcdGraphicsOutputDxe.efi` calls `LocateProtocol` with the constant `0x10` as the output pointer, which writes to address `0x10`.  Page 0 is mapped in the EDK II core so it goes unnoticed, Patina unmaps it and takes a data abort.  The [updated binary](./override/cix-edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi) changes one instruction at file offset `0x3924` (`mov x2, #0x10` to `add x2, sp, #0xb8`, bytes `020280d2` to `e2e30291`) so the unused result goes to a stack slot.  Step 2 of the Quick Start copies this pre-patched binary into the CIX submodule.  It is byte for byte the binary `odp_bootchain` ships, and [its README](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) has the full analysis.
-
-### 7. Compiler compatibility (not Patina specific)
-
-The CIX source predates GCC 15, which this repository's container and recent distributions use.  Three small fixes are needed to build with it, the same ones `odp_bootchain` carries:
-
-| File | Fix |
-| --- | --- |
-| `O6.dsc` | `-std=gnu11`.  GCC 15 defaults to C23 where `()` means `(void)`, which breaks CIX function pointer tables. |
-| `RadxaSetupVar.h` | Header guard `#define` matched to its `#ifndef` (`-Werror=header-guard`). |
-| `MemConfigBinTool.c` | `main` returns `int`.  The old `void main` left an arbitrary exit status that failed `make`. |
-
-## What Is Deliberately Left Out
-
-Compared with `odp_bootchain` the following are not needed to boot Patina and are left out: the condensed DSC/FDF files, the secure services module, the quiet release logging profile, the Rust unit tests, and other ODP platform edits (the `MSFTThermal` ACPI table, the NOR flash size and TPL changes in `NorFlashStmmRuntimeDxe`, and the debug mode PCD removal in `PlatformLib`).
-
-Patina requires that `ConnectController` is called for handles a driver creates during its entry point.  The ODP bootchain boots without driver changes for this, so none are made here.  If a driver is added that installs a protocol such as Block I/O in its entry point and it is not found by the boot manager, that requirement is where to look.
-
-## Verification Status
-
-The overrides were built from a clean tree on an aarch64 WSL (Ubuntu) host with GCC 15, and the firmware built and produced `cix_flash_all.bin`.  That build also carried three GCC 15 compatibility fixes (`-std=gnu11` in `O6.dsc`, a header guard in `RadxaSetupVar.h` and `int main` in `MemConfigBinTool.c`) that have since been removed on purpose, so **the current override set has not been built**.  Without them the unmodified CIX source is expected to fail with GCC 15, and is expected to build with the GCC version CIX advertises, which has not been tried.  The Rust core passes `cargo fmt --check` and `clippy -D warnings`.  In the earlier build the resulting firmware volume was compared with a build of the unmodified CIX code: the only differences were the Patina core added and `DxeMain`, `CpuDxe` and `ArmGicDxe` removed, and the former APRIORI drivers first, in order, each with a `TRUE` dependency expression.
-
-The compressed volume used about 1.8 MiB of the 0x1F0000 byte UEFI image, leaving roughly 148 KiB.  Adding drivers or enabling Patina features will need room found elsewhere.
-
-The image has not been booted on hardware.
+The driver was declaring the flash as MMIO with `AddMemorySpace`, but it was already being declared by the HOBs, so this code removed the duplicate declaration.

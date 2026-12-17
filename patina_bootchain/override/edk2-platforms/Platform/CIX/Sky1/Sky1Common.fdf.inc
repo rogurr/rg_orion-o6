@@ -17,43 +17,43 @@
 ##   INF MdeModulePkg/Core/Dxe/DxeMain.inf
 ## !endif
 
-## PATINA_DEPEX  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+## APRIORI_OVERRIDE  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
   #
   # PI DXE Drivers producing Architectural Protocols (EFI Services)
   #
-## PATINA_DEPEX  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
-## PATINA_DEPEX  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
-## PATINA_DEPEX  INF Platform/CIX/Sky1/Drivers/S3SaveStateDxe/S3SaveStateDxe.inf
+## APRIORI_OVERRIDE  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+## APRIORI_OVERRIDE  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+## APRIORI_OVERRIDE  INF Platform/CIX/Sky1/Drivers/S3SaveStateDxe/S3SaveStateDxe.inf
 !if $(CFG_PARAM_MANAGE_ENABLE) == TRUE
-## PATINA_DEPEX  INF Platform/CIX/Sky1/Drivers/PlatformConfigParamsManageDxe/PlatformConfigParamsManageDxe.inf
-## PATINA_DEPEX  INF Silicon/CIX/Sky1/Drivers/ConfigParamsManageDxe/ConfigParamsManageDxe.inf
+## APRIORI_OVERRIDE  INF Platform/CIX/Sky1/Drivers/PlatformConfigParamsManageDxe/PlatformConfigParamsManageDxe.inf
+## APRIORI_OVERRIDE  INF Silicon/CIX/Sky1/Drivers/ConfigParamsManageDxe/ConfigParamsManageDxe.inf
 !endif
 !if $(TOKEN_SETUP_SUPPORT) == TRUE
-## PATINA_DEPEX  INF Platform/CIX/Sky1/Drivers/PlatformSetupVariableInitDxe/PlatformSetupVariableInitDxe.inf
+## APRIORI_OVERRIDE  INF Platform/CIX/Sky1/Drivers/PlatformSetupVariableInitDxe/PlatformSetupVariableInitDxe.inf
 !endif
-## PATINA_DEPEX  INF Silicon/CIX/Sky1/Drivers/SocDxe/SocDxe.inf
-## PATINA_DEPEX  INF Platform/CIX/Sky1/Drivers/PlatformDxe/PlatformDxe.inf
+## APRIORI_OVERRIDE  INF Silicon/CIX/Sky1/Drivers/SocDxe/SocDxe.inf
+## APRIORI_OVERRIDE  INF Platform/CIX/Sky1/Drivers/PlatformDxe/PlatformDxe.inf
   INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
   INF Silicon/CIX/Sky1/Drivers/RngDxe/RngDxe.inf
   INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
 !if $(SOC_PWR_CLK_RST_ENABLE) == TRUE
   # SCMI Driver
-## PATINA_DEPEX  INF Platform/CIX/Sky1/Drivers/ArmScmiDxe/ArmScmiDxe.inf
+## APRIORI_OVERRIDE  INF Platform/CIX/Sky1/Drivers/ArmScmiDxe/ArmScmiDxe.inf
   # power
-## PATINA_DEPEX!if $(DIAGS_KERNEL_ENABLE) == TRUE
-## PATINA_DEPEX  INF CixDiagsKernelPkg/Sky1/Drivers/PowerDxe/PowerDxe.inf
-## PATINA_DEPEX!else
-## PATINA_DEPEX  INF Silicon/CIX/Sky1/Drivers/PowerDxe/PowerDxe.inf
-## PATINA_DEPEX!endif
+## APRIORI_OVERRIDE!if $(DIAGS_KERNEL_ENABLE) == TRUE
+## APRIORI_OVERRIDE  INF CixDiagsKernelPkg/Sky1/Drivers/PowerDxe/PowerDxe.inf
+## APRIORI_OVERRIDE!else
+## APRIORI_OVERRIDE  INF Silicon/CIX/Sky1/Drivers/PowerDxe/PowerDxe.inf
+## APRIORI_OVERRIDE!endif
   # clock
-## PATINA_DEPEX  !if $(DIAGS_KERNEL_ENABLE) == TRUE
-## PATINA_DEPEX    INF CixDiagsKernelPkg/Sky1/Drivers/ClockDxe/ClockDxe.inf
-## PATINA_DEPEX  !else
-## PATINA_DEPEX    INF Silicon/CIX/Sky1/Drivers/ClockDxe/ClockDxe.inf
-## PATINA_DEPEX  !endif
+## APRIORI_OVERRIDE  !if $(DIAGS_KERNEL_ENABLE) == TRUE
+## APRIORI_OVERRIDE    INF CixDiagsKernelPkg/Sky1/Drivers/ClockDxe/ClockDxe.inf
+## APRIORI_OVERRIDE  !else
+## APRIORI_OVERRIDE    INF Silicon/CIX/Sky1/Drivers/ClockDxe/ClockDxe.inf
+## APRIORI_OVERRIDE  !endif
 !endif
   # reset
-## PATINA_DEPEX  INF Silicon/CIX/Sky1/Drivers/ResetDxe/ResetDxe.inf
+## APRIORI_OVERRIDE  INF Silicon/CIX/Sky1/Drivers/ResetDxe/ResetDxe.inf
 
 !if $(SOC_CDNSP_ENABLE) == TRUE || $(SOC_CDNSP_HOST_ENABLE) == TRUE
   INF Silicon/CIX/Sky1/Drivers/TypecPhyDxe/TypecPhyDxe.inf
@@ -86,24 +86,24 @@
   INF Silicon/CIX/Sky1/Drivers/Usb20HostDxe/Usb20HostDxe.inf
 !endif
 
-## PATINA_DEPEX  !if $(STMM_SUPPORT) == TRUE
-## PATINA_DEPEX    INF Platform/CIX/Sky1/Drivers/MmCommunicationDxe/ArmMmCommunication.inf
-## PATINA_DEPEX  !endif
-## PATINA_DEPEX  !if $(SOC_XSPI_ENABLE) == TRUE
-## PATINA_DEPEX  !if $(STMM_SUPPORT) == TRUE
-## PATINA_DEPEX    INF Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.inf
-## PATINA_DEPEX  !else
-## PATINA_DEPEX    INF Silicon/CIX/Sky1/Drivers/NorFlashDxe/NorFlashDxe.inf
-## PATINA_DEPEX  !endif
-## PATINA_DEPEX  !endif
-## PATINA_DEPEX  !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == FALSE
-## PATINA_DEPEX    INF MdeModulePkg/Universal/FaultTolerantWriteDxe/FaultTolerantWriteDxe.inf
-## PATINA_DEPEX  !endif
-## PATINA_DEPEX  !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == TRUE
-## PATINA_DEPEX    INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableSmmRuntimeDxe.inf
-## PATINA_DEPEX  !else
-## PATINA_DEPEX    INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
-## PATINA_DEPEX  !endif
+## APRIORI_OVERRIDE  !if $(STMM_SUPPORT) == TRUE
+## APRIORI_OVERRIDE    INF Platform/CIX/Sky1/Drivers/MmCommunicationDxe/ArmMmCommunication.inf
+## APRIORI_OVERRIDE  !endif
+## APRIORI_OVERRIDE  !if $(SOC_XSPI_ENABLE) == TRUE
+## APRIORI_OVERRIDE  !if $(STMM_SUPPORT) == TRUE
+## APRIORI_OVERRIDE    INF Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.inf
+## APRIORI_OVERRIDE  !else
+## APRIORI_OVERRIDE    INF Silicon/CIX/Sky1/Drivers/NorFlashDxe/NorFlashDxe.inf
+## APRIORI_OVERRIDE  !endif
+## APRIORI_OVERRIDE  !endif
+## APRIORI_OVERRIDE  !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == FALSE
+## APRIORI_OVERRIDE    INF MdeModulePkg/Universal/FaultTolerantWriteDxe/FaultTolerantWriteDxe.inf
+## APRIORI_OVERRIDE  !endif
+## APRIORI_OVERRIDE  !if $(VARIABLE_SUPPORT) == "SPI" && $(STMM_SUPPORT) == TRUE
+## APRIORI_OVERRIDE    INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableSmmRuntimeDxe.inf
+## APRIORI_OVERRIDE  !else
+## APRIORI_OVERRIDE    INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+## APRIORI_OVERRIDE  !endif
 !if $(EFUSE_OEM_KEY_ENABLE) == TRUE
   INF Platform/CIX/Sky1/Drivers/EfuseOemKeyDxe/EfuseOemKeyDxe.inf
   FILE FREEFORM = PCD(gCixPlatformTokenSpaceGuid.PcdOemPublicKeyFileGuid) {
@@ -141,12 +141,12 @@
 !endif
 !endif
 
-## PATINA_DEPEX  !if $(DIAGS_KERNEL_ENABLE) == TRUE
-## PATINA_DEPEX    INF Edk2OverridePkg/ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
-## PATINA_DEPEX  !else
-## PATINA_DEPEX    INF ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
-## PATINA_DEPEX  !endif
-## PATINA_DEPEX    INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
+## APRIORI_OVERRIDE  !if $(DIAGS_KERNEL_ENABLE) == TRUE
+## APRIORI_OVERRIDE    INF Edk2OverridePkg/ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+## APRIORI_OVERRIDE  !else
+## APRIORI_OVERRIDE    INF ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+## APRIORI_OVERRIDE  !endif
+## APRIORI_OVERRIDE    INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
 !if $(POWER_BUTTON_ENABLE) == TRUE
   INF Platform/CIX/Sky1/Drivers/PowerButtonDxe/PowerButtonDxe.inf
 !endif
@@ -155,7 +155,7 @@
 !endif
 
 #  INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
-## PATINA_DEPEX    INF Silicon/CIX/Sky1/Drivers/GenericWatchdogDxe/GenericWatchdogDxe.inf
+## APRIORI_OVERRIDE    INF Silicon/CIX/Sky1/Drivers/GenericWatchdogDxe/GenericWatchdogDxe.inf
   INF MdeModulePkg/Universal/EbcDxe/EbcDxe.inf
 
 !if $(SOC_GPIO_INTR_ENABLE) == TRUE
