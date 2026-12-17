@@ -8,7 +8,7 @@
 
 ## PATINA   The DXE core is the Rust binary built by patina_core instead of the EDK II DxeMain.
   FILE DXE_CORE = 23C9322F-2AF2-476A-BC4C-26BC88266C71 {
-    SECTION PE32 = Patina/o6_patina_core.efi
+    SECTION PE32 = ../common/patina_core/target/aarch64-unknown-uefi/release/o6_patina_core.efi
     SECTION UI   = "DxeCore"
   }
 ## !if $(DIAGS_KERNEL_ENABLE) == TRUE

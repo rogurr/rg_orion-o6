@@ -1,64 +1,65 @@
 # ODP Platform — Patina Bootchain
 
-This directory is a training module showing the changes necessary to add the [Patina](https://github.com/OpenDevicePartnership/patina) Rust DXE core to the unmodified CIX reference code.  It follows the guidelines provided in the [Patina documentation](https://opendevicepartnership.github.io/patina/) and implements only the necessary items to allow the CIX code as provided to boot.
-
-The [odp_bootchain](../odp_bootchain/README.md) project also contains a Patina DXE core, but includes numerous other changes making it difficult to see what changes are needed to enable Patina as a baseline.
+This directory is a training module that follow the [Patina DXE core requirements](https://opendevicepartnership.github.io/patina/integrate/patina_dxe_core_requirements.html) to add the Patina Rust DXE core to the unmodified Radxa Orion O6 reference code.  The [odp_bootchain](../odp_bootchain/README.md) project also boots Patina, but includes many other changes that obscure what is needed to enable Patina as a baseline.
 
 ## Quick Start
 
-The CIX reference code submodules in this repository's `common` directory use the same layout and naming scheme as the [CIX BIOS](https://github.com/cixtech/bios) repository.  To start, switch to that directory and follow the CIX instructions to compile the binary without modifications.  Once you have a build working, the following steps will patch the CIX code then a re-build will compile CIX code that includes the Patina DXE core.
+The CIX submodules in [`common`](../common/) use the same layout and names as the [CIX BIOS](https://github.com/cixtech/bios) repository.  To start, get an unmodified CIX build working first by following the CIX instructions, then run these steps from the `common` directory (CIX workspace) in the same environment:
 
-In the same environment used to build the CIX code, perform the following steps to re-compile the CIX code to include the Patina DXE core.
+1. Install the latest version of [Rust](https://rust-lang.org/tools/install/).
 
-1. Install the [Rust](https://rust-lang.org/tools/install/) toolchain.  The code uses toml files to dictate proper versioning, so just install the latest rustup toolchain.
+2. Overlay the modified CIX files on the submodules.  They were created using the files tagged with `CIX P1 2026Q2 RC4 RELEASE` (commit 9212cf39) which should be the current pinned submodules in this repository.
 
-2. Copy all files from the override folder on top of the files in the submodules to add the changes necessary.
+    ```bash
+    cp -rv ../patina_bootchain/mods/. ./
+    ```
 
-```bash
-cp -rv ./patina_bootchain/override/. ~/common/
-```
+3. Build the Patina DXE core.
 
-3. Compile the Patina DXE core as a stand-alone module.
+    ```bash
+    (cd patina_core && cargo build)
+    ```
 
-```bash
-cd ./common/patina_core
-cargo build
-```bash
+4. Rebuild the CIX code.
 
-4. Compile the CIX code again.  The .FDF will reach into the patina core remnants folder to ingest the new DXE core.
+    ```bash
+    ./edk2-non-osi/Platform/CIX/Sky1/PackageTool/build_and_package.sh O6
+    ```
 
 ## What Changes and Why
 
-The copy command changes the following files in the CIX reference code.
+The following are the 'what' and 'why' for the changes in the CIX reference code.
 
-### 1. The Rust DXE core (`patina_core`)
+### Files: patina_core/*
 
-The Patina project is a collection of crates ingested by a platform specific DXE core driver.  So the patina_core folder is an example of an Orion O6 specific `main.rs` file configured to support the minimal compilation time configuation necessary for the core.
+An Orion O6 specific `main.rs` for the Patina DXE core crates: GIC distributor and redistributor addresses (`0x0E010000`, `0x0E090000`) and a PL011 logger on UART3 (`0x040E0000`).  Patina is pinned to `21.0.3` with a committed `Cargo.lock`.
 
-### 2. File: edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi
+### File: edk2-non-osi/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/LcdGraphicsOutputDxe.efi
 
-Due to Patina's more stringent checking of memory usage, this pre-compiled binary was found to have code that used an uninitialized NULL pointer.  Since the code is not available, AI was able to patch the binary directly.  The issue has been fed back to the owner of the original code.
+This pre-compiled driver was writing to a NULL based address.  Page 0 is mapped by the EDK II core but Patina does not map it to help catch this type of error, so it will cause a boot exception.  The 4 byte fix is used by `odp_bootchain` which has the [full analysis](../odp_bootchain/modules/uefi/platform/OVERRIDE/Silicon/CIX/Sky1/Drivers/LcdGraphicsOutputDxe/README.md) documented.
 
-### 3. File: edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c
+### File: edk2-platforms/Platform/CIX/Sky1/Library/PlatformLib/ArmPlatformLibMem.c
 
-Patina has requirements for properly defining memory usage through the use of HOBs.  This file was re-written to follow the rules outlined by the [Patina documentation](https://opendevicepartnership.github.io/patina/integrate/patina_dxe_core_requirements.html) to remove region overlaps, define all regions, and to use the latest HOB versions defined in the spec.
+Patina builds its page tables from the HOB list and needs a cache attribute for every region, which only the version 2 resource descriptor HOB carries.  The file is rewritten to publish a v2 HOB for every region of the memory map without overlaps, as required by the Patina [documentation](https://opendevicepartnership.github.io/patina/integrate/patina_dxe_core_requirements.html).
 
-### 4. File: edk2-platforms/Platform/CIX/Sky1/Sky1Common.fdf.inc
+### File: edk2-platforms/Platform/CIX/Sky1/Sky1Common.fdf.inc
 
-The first change in this file is to remove the EDKII DXE Main driver and insert a link to ingest the new Patina DXE driver.  Since the Patina is compiled independently, the .fdf only needs to point to the final binary to add it to the firmware volume.
+- The DxeMain.inf entry is replaced by a file definition entry to ingest the Rust binary.  The GUID defined must match Patina's `DXE_CORE_ID `(`23C9322F-2AF2-476A-BC4C-26BC88266C71`).
+- `CpuDxe` and `ArmGicDxe` are removed because Patina provides both.
+- The drivers in the O6 `APRIORI DXE` list are commented out (`APRIORI_OVERRIDE`) and listed first in `O6.fdf` because Patina [does not support a priori dispatch](https://opendevicepartnership.github.io/patina/integrate/patina_dxe_core_requirements.html#12-a-priori-driver-dispatch-is-not-allowed).
 
-The second change is marked by APRIORI_OVERRIDE.  Patina does not [support a priori file](https://opendevicepartnership.github.io/patina/integrate/patina_dxe_core_requirements.html#12-a-priori-driver-dispatch-is-not-allowed), so these changes are a workaround until the original reference code can be updated to properly support a dependency expression in all drivers.  The drivers are being commented out here so the priori section can be used to make sure they load in the proper sequence.
+### File: edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Sky1Common.fdf.inc
 
-### 5. File: edk2-platforms/Platform/Radxa/Orion/O6/O6.fdf
+Same as Sky1Common.fdf.inc above, removes `PlatformSetupVariableInitDxe` from the shared list.
 
-This file contains the original priori list which is now being used to force those specific files to be at the top of the drivers listed in the firmware volume and forces each dependency expression to be TRUE.  Then when the dispatcher loads this first firmware volume, they all have a DEPEX that is satisfied so they load in sequence before any other drivers.  This is not a recommended mechanism to work around the requirement of having a valid dependency expression without a priori list, but is being used in this demonstration to show what needs to be done to boot.
+### File: edk2-platforms/Platform/Radxa/Orion/O6/O6.fdf
 
-The changes to the rule section are changes that force the build scripts to use a TRUE depex instead of evaluating what GUIDs are in the driver's .inf file.
+The former APRIORI drivers are listed first, in their original order, each with `RuleOverride` to a new rule that uses a TRUE dependency expression instead of building one from the driver's .inf file.  The first pass of the dispatcher discovers them first and loads them in sequence ahead of every other driver.  This is a workaround for this demonstration only, drivers should be updated to provide a valid dependency expression instead.
 
-### 6. File: edk2-platforms/Platform/Radxa/Platforms/CIX/Sky1/Sky1Common.fdf.inc
+### File: edk2-platforms/Platform/CIX/Sky1/Patina/True.depex
 
-Same change as the Sky1Common.fdf.inc to remove a driver in the priori list.
+New file, the two byte dependency expression `TRUE` (`0x06`) `END` (`0x08`) used by the rules in O6.fdf.
 
-### 7. File: edk2-platforms/Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.c
+### File: edk2-platforms/Silicon/CIX/Sky1/Drivers/NorFlashStmmRuntimeDxe/NorFlashStmmRuntimeDxe.c
 
-The driver was declaring the flash as MMIO with `AddMemorySpace`, but it was already being declared by the HOBs, so this code removed the duplicate declaration.
+The `AddMemorySpace` call for the flash is removed due to it already being declared by the HOBs.

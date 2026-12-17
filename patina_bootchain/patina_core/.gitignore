@@ -1,6 +1,0 @@
-# Ignore rules for the Patina DXE Core build outputs
-#
-# SPDX-License-Identifier: MIT
-#
-
-/target/
